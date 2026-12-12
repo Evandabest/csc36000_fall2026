@@ -1,0 +1,5 @@
+# Import the existing instructor policies instead of maintaining copied versions.
+-r ../week06/requirements.txt
+
+# Supplied local instrumentation; no collector/account is needed.
+opentelemetry-sdk==1.45.3

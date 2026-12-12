@@ -1,2 +1,5 @@
 __pycache__/
 .test_logs/
+/.venv-week06/
+/.venv-ai-lab/
+/.mypy_cache/

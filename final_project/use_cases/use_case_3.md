@@ -1,0 +1,51 @@
+# 3. AI wildlife labeling — `--use-case 3`
+
+**The situation.** A university has wildlife photographs that two departments want to organize with an image-labeling service. One department asks the service to identify animals; the other asks it to identify habitats. For the same photograph, one adds "bird" and the other adds "wetland." Both labels are useful. The photograph should appear in searches for birds and searches for wetlands.
+
+**What happens to a request.** A department submits a photograph for labeling. The AI worker supplies a label, and the service adds it to that photograph's record. Other computers keep copies of the record so both departments can use it. The service also saves a history of completed labeling work.
+
+**Why this workflow is distributed.** The two departments may send additions to different storage computers, each holding a copy of the same photograph's labels. During a communication break, neither copy necessarily knows about the other's latest addition. Your plugins determine who may accept changes, how those changes are copied and combined, and how completed work reaches the history. The important outcome is that both additions survive when the copies catch up.
+
+**What the service must deliver.** Adding "wetland" must not erase "bird," or vice versa. After a temporary communication problem ends, all copies must contain both accepted additions. Receiving the same completion notice twice must not create a second history entry for the same work. Responses must also meet the 15-second limit and completion targets below.
+
+**What can go wrong.** The departments can temporarily reach different computers, but those computers cannot communicate with each other. Both departments continue making additions. When communication returns, the service must combine their work. Some notices may also arrive twice.
+
+**The decision you investigate.** How can two departments contribute to the same record without one department's work overwriting the other's?
+
+**Exact requirements and evidence.** The supplied workload uses four shared photograph records, identified as `shared:image:0`, `shared:image:1`, `shared:image:2`, and `shared:image:3`. Every group of eight scheduled base requests includes one request from each department for each photograph. The requests start before the standard problems and continue while they are active. With the default forwarded routing, Department Alpha sends `bird` additions through storage computer `n0`; Department Beta sends `wetland` additions through `n2`. A client-aware route instead contacts the computer responsible for the record directly. Your routing and copying choices determine how the updates reach the other storage computers. After communication recovers, every copy of every photograph record must contain both labels. Each submission's `storage_key` and `write_acknowledged` fields in `observations.jsonl` identify its photograph and whether its addition was acknowledged; the final copies are under `week06.shared_labels` in `summary.json`.
+
+The case starts with `--conflicts APP_RECONCILE`, which resolves competing values by replacement. Because the two departments update the same records through different computers, replacement can lose a label even without a communication split. The starting configuration is not a recommended answer.
+
+**Normal service.** All 60 submissions must receive fresh, acknowledged labeling results within **15 seconds**.
+
+**During failure.** At least **95% of all offered submissions** must receive fresh, acknowledged results within **15 seconds**. Every remaining submission must receive an explicit failure within the same limit. No submission may remain pending at the end. A temporary communication split may delay agreement between copies, but it does not authorize discarding an accepted addition.
+
+**Required data and recovery.** At 60 seconds, **all three storage computers must contain both `bird` and `wetland` in each of the four photograph records**, in the healthy baseline and every required problem schedule. Agreement on one label is not enough. A rejected or failed addition counts against the response targets above and does not remove this requirement. Enable the archive activity: every unique generated completion event must be present once, including when the same event is delivered repeatedly. The archive records each processed delivery, so a repeated delivery that is not suppressed creates two records carrying the same original event identity. The extra logical archive entry fails this requirement. Repeated delivery must not create extra logical labels either. A knowledge/enrichment reader is optional; it cannot substitute for preserving the shared label set.
+
+**Essential checks and evidence.** Exercise **conflict resolution and replication** under a network partition, and **Delivery guarantees / Idempotent operations** under duplicate delivery. Inspect the final values on every node and reconcile accepted additions with archive identities. A merged value can correctly differ from an individual writer's input, so a read-mismatch count alone is not a failure test for this case.
+
+## Follow one photograph-labeling request through the service
+
+Imagine Department Alpha submits an addition of `bird` for one photograph while Department Beta submits `wetland` for that same photograph. These are independent contributions to a shared record. The lab supplies the labels and fixed example responses; it does not analyze real images.
+
+1. **A department sends the request.** The **messaging/streaming plugin** can carry work directly, through a queue, or through a retained stream. Choose whether it applies to requests, result notices, or both with `--messaging-use`. Queuing can buffer a rush but also uses part of the 15-second response budget. A completed delivery is not necessarily proof that all later storage and archive work succeeded.
+
+2. **An AI worker supplies the example label.** For this case, the supplied workload gives Alpha `bird` and Beta `wetland`. The service then performs a one-step storage run. The **processing guarantees plugin** (`--processing-guarantees`) controls how that operation handles an uncertain step; if it reports uncertainty, the lab attempts to resume it with the selected `--resume` setting. This storage-work decision is distinct from message delivery and from independently deduplicating an archive reader.
+
+3. **The service finds each photograph's storage location.** The **partitioning plugin** (`--partitioning`) decides which storage computer owns a photograph record. The **request routing plugin** (`--request-routing`) controls how the service reaches it. These decisions apply within the one-step operation above and the separate write/read that follows. With the default forwarded route, Alpha's and Beta's work enters through different computers; a client-aware route contacts the responsible computer directly. Under a network partition, a route that normally works may no longer be reachable.
+
+4. **Storage computers accept and copy additions.** The **leader replication plugin** (`--leader-replication`) governs which computers can accept an update. The **replication plugin** (`--replication`) controls how changes or state are copied. The **write completion plugin** (`--write-completion`) determines the acknowledgments required for a storage operation to report success. Waiting for more acknowledgments can affect whether an update is accepted during a split. Check acknowledged additions rather than assuming an attempted update was accepted.
+
+5. **The computers reconcile the labels.** The **conflicts plugin** (`--conflicts`) decides what to do when copies have competing values. This decision is central here: resolving `bird` and `wetland` by simply keeping one replacement can lose a department's contribution, while an appropriate set-merge behavior can preserve both. The lab's supplied set modes merge comma-separated labels; they are not a general-purpose merge for arbitrary documents.
+
+   When the communication split ends, the lab invokes its repair and merge operations. Inspect all three computers and all four photograph records: agreement is not enough if all copies agree on only one label. The **leader election plugin** (`--leader-election`) selects a coordinator at setup and when storage conditions change; it is not a per-label step.
+
+6. **The service reads back and records the outcome.** The **session models plugin** (`--session-models`) affects the storage read made in the request's session. Because a correctly merged value can contain both labels rather than just one department's input, a simple read-mismatch count does not establish failure for this case. Inspect the actual final set and the acknowledged writes. The lab records failed storage writes or mismatches but does not automatically turn every such result into a failed caller response.
+
+7. **The archive receives the completion notice.** The service also saves a result locally and creates a notice. The **messaging/streaming plugin** can carry it to the required archive activity. Direct result handling waits for the selected activities; when a queue or stream carries result notices, a caller can finish before the archive reader. Duplicate delivery must not create a second logical archive record. The supplied inbox or idempotent consumer options can protect reader effects; examine the archive identities instead of treating publication as proof of processing. The archive and the three storage computers are separate stores.
+
+8. **Consider whether two-record commit applies.** The **atomic commit plugin** (`--atomic-commit`) is for the lab's two-record transaction cases; this shared-label case does not execute that operation. Merging independent labels is a conflict-resolution and replication question here, not proof of a two-record atomic transaction.
+
+To assess the design, connect what each department was told to the final contents of every copy and to the archive. Explain the costs of accepting updates during a communication split as well as the cost of waiting for agreement.
+
+[Return to the project instructions and shared experiment rules](../README.md)

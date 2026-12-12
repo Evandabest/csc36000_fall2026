@@ -1,0 +1,6 @@
+.sim-state/
+evidence/
+*.sqlite3
+*.sqlite3-*
+# Submitted experiment databases are evidence and belong in the group repo.
+!submission_evidence/**/*.sqlite3

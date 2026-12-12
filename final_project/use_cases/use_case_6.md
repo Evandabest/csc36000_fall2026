@@ -1,0 +1,53 @@
+# 6. AI study-session planner — `--use-case 6`
+
+**The situation.** You ask a campus assistant, "Help me arrange a study session with a tutor and a room." The service asks an AI worker to prepare a plan. For that plan to be confirmed, the service needs to record both the room reservation and the tutor reservation. A room without a tutor is not the session you requested.
+
+**What happens to a request.** The service accepts the request, prepares the plan, and tries to save both reservation records. Once a complete plan is recorded, it creates a confirmation notice. If it cannot complete the booking, it may instead return clearly labeled general study guidance or explain that the request failed.
+
+**Why this workflow is distributed.** The AI worker prepares the plan, storage computers hold the room and tutor records, and a separate notification component records the confirmation. The two reservation records can belong to different storage computers; one may be reachable while the other is not. Your plugins control how both records are coordinated and how confirmation notices are delivered without claiming that an incomplete booking succeeded.
+
+**What the service must deliver.** It must respond within eight seconds. In normal operation, every request must produce a complete plan. During the assigned problems, at least half must still do so. Other requests may receive general guidance or a failure message, but neither may be presented as a confirmed booking. A one-sided reservation fails the requirement, and each completed plan must have one confirmation notice.
+
+**What can go wrong.** Preparing a plan becomes slow, one AI worker stops, or a rush of requests uses the available capacity. A separate communication test checks what happens when the service cannot complete both reservation records.
+
+**The decision you investigate.** How can the service keep providing useful plans while making sure it only confirms bookings that are complete?
+
+**Exact requirements and evidence.** The lab represents the two saved reservation records and a recorded notification. It does not include a real booking calendar or send a message to a tutor.
+
+**Normal service.** All 60 submissions must receive fresh plans with successful two-record transactions within **eight seconds**. Every completed plan must have both records and no observed partial effect.
+
+**During failure.** At least **50% of all offered submissions** must still receive fresh, fully coordinated plans within eight seconds. Every other submission must finish within eight seconds with an explicitly marked reduced response or an explicit failure. **Graceful degradation** may provide the supplied stored guidance; it must not be counted or described as a confirmed room-and-tutor booking. Returning reduced guidance for everyone fails the minimum useful-service requirement.
+
+**Required data and recovery.** Enable notifications. By 60 seconds, every unique generated completed plan must have exactly one notification record; a repeated delivery that is not suppressed creates a second record for the same event, which fails this requirement. No reduced-only request may be represented by a booking-confirmation record. Any observed transaction with only one side present is a contract failure, including when the caller later receives reduced guidance. A student considering compensation must show that the supplied evidence establishes the required complete-or-undone outcome; naming a saga is not proof that compensation succeeded. Inspect the saved transaction outcomes for partial effects rather than assuming they were repaired.
+
+**Essential checks and evidence.** Exercise **Bulkheads**, **Graceful degradation**, and **Retries and Idempotency** with slow document work and an unavailable worker. Also run a single network-partition transaction probe for the complete-or-undone safety requirement and eight-second response bound. The 50% fresh-plan minimum applies to the assessed matrix menu, not to this separate storage-partition safety probe. The caller's response alone cannot establish booking correctness. Group partial-effect observations by request, because several attempts can belong to one booking.
+
+## Follow one request through the distributed service
+
+Choose the transport with `--messaging-streaming` and where it applies with `--messaging-use`: requests, completion events, or both.
+
+Suppose a student asks for a study session with a room and a tutor. The service has to prepare a plan, handle the two reservation records, return an honest response, and record a notification. The walkthrough below shows what the supplied lab does and where each plugin can affect a decision. A plugin's setting is a choice to investigate; its name alone is not evidence that the requirement was met.
+
+1. **The request enters the service.** The service receives one simulated request and identifies it. The **messaging/streaming plugin** can carry the work to an AI worker if you choose to use messaging for requests. With `DIRECT`, the service calls the work handler directly; with `QUEUE` or `STREAM`, the work is sent through the selected transport. Waiting for a worker or a message still counts toward the student's eight-second response limit. Messaging for requests and messaging for completion notices are separate choices.
+
+2. **The service applies the protections you select.** A timeout, queue, retry, bulkhead, or reduced-service response can change what happens if work is slow or a worker is unavailable. The first `--mitigation` option is the outermost protection; their order matters. A bulkhead in this lab divides admission capacity between quick and document tasks, not between individual rooms, tutors, or departments. It does not provide a separate pool of AI workers. A reduced response is guidance, not a booking.
+
+3. **An AI worker prepares an example plan.** The worker is simulated: it waits for simulated work time and returns a fixed example response. A slow document task or unavailable worker can delay or prevent this step. In a real application the plan would be produced by AI software, but this lab does not run an AI model or make real reservations.
+
+4. **The service tries to coordinate the two booking records.** The **atomic commit** plugin (`--atomic-commit`) chooses how the two-record operation is handled. The scenario treats these records as the room and tutor sides of a booking. The supplied lab uses two placeholder keys; the second key happens to be named `charge` internally because this exercise shares its storage operation with another case. It does not actually reserve a room, reserve a tutor, or charge a user. A transaction failure ends this attempt; a partial effect is recorded as evidence. Selecting a method such as `TWO_PC` or `SAGA` does not by itself prove that both sides succeeded or that an earlier effect was undone.
+
+   The **partitioning** plugin (`--partitioning`) determines which storage computer owns a key. The **request routing** plugin (`--request-routing`) determines how the operation reaches the storage computer. The two keys may be placed on different computers; a communication problem may leave one side reachable and the other unreachable. Inspect the observed records and transaction outcome, especially in the required separate network-partition probe.
+
+5. **Storage computers accept and copy changes.** **Leader replication** (`--leader-replication`) selects who may accept a change; **replication** (`--replication`) controls how copies are maintained; and **write completion** (`--write-completion`) determines how much acknowledgment a write requires. These choices can change what happens when a computer is unavailable. **Conflict resolution** (`--conflicts`) controls how competing updates are reconciled; it may have little visible effect for independent booking records, so do not claim a benefit without observing one.
+
+   **Leader election** (`--leader-election`) chooses a coordinator during storage setup and when relevant storage conditions change. It is not a new election for each student's booking. The storage communication-partition probe is separate from an AI worker becoming unavailable; losing an AI worker does not itself elect a storage leader.
+
+6. **The service records and reads the plan.** After a successful two-record operation, the lab also performs a one-step storage workflow and an ordinary write and read. **Processing guarantees** (`--processing-guarantees`, with `--resume`) determine how the one-step workflow handles uncertain work and possible resumption. This is distinct from retrying an AI worker call or deduplicating notifications. **Session models** (`--session-models`) influence what the session's read can expect after a write. For this case, confirm the transaction outcome and check for partial effects; a response alone is not proof of a complete booking.
+
+   The ordinary write/read has its own recorded acknowledgment and comparison. The simulator can report a successful response even if that separate write fails or reads a different value. Inspect the evidence for each step instead of treating the success label as proof that every record is correct.
+
+7. **The service records the result and handles the confirmation notice.** Select the `notifications` activity. The **messaging/streaming plugin** can carry its completion notice separately from the request. With direct handling, the caller waits for the selected result activity. With a queue or stream for events, the service can respond after its local result is saved while the notification component continues. The local result store and the distributed storage computers are separate. A notice handed to a broker is not proof that the notification component processed it; an outage can lose an unprotected notice. Investigate protections such as an outbox and inbox and verify one notification per completed plan by the deadline. The notice is a simulated record; no actual message is sent.
+
+8. **Check the student's experience and both records.** Use the saved evidence to count all offered requests, measure from each original submission, distinguish complete plans from reduced guidance and failures, and inspect the two-record transaction and any partial effect for each request. A retry can create multiple attempts for one request, so group transaction observations by request before drawing conclusions. Then inspect notification records separately. The 50% useful-plan target does not replace the complete-or-undone requirement.
+
+[Return to the project instructions and shared experiment rules](../README.md)
