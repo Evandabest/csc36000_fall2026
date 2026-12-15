@@ -5,7 +5,8 @@
 - Student name: Atif Tausif
 - Group: [Group name]
 - Setup checkout: `cc6a8bb90f7eac9e4e1132bd02c19644480956ab`
-- Experiment checkout: `5284b5e41efe31357edac8eb1464870fd3e4799c`
+- Matrix checkout: `5284b5e41efe31357edac8eb1464870fd3e4799c`
+- Additional investigations checkout: `41afed2edc29f1abda6cc9cca39c11aa7d00328e`
 - Final exam choice: [Choose one: individual presentation or 100-question multiple-choice quiz]
 
 Presentations will be recorded for later evaluation.
@@ -51,15 +52,23 @@ For the split at 5 seconds, compare the candidate against three separate runs. C
 
 The candidate sends requests directly to workers and streams completion notices to the archive using `--event-use archive --inbox on`. The inbox checks event identity. Two independent completions for the same photo must both appear even if they added the same label.
 
-| Configuration | Expected benefit | Risk to measure |
-| --- | --- | --- |
-| `STREAM` with `--messaging-use events` | Callers can finish before the archive reader catches up. Retained events allow replay. | Publication can succeed while processing is still pending. Check archive IDs at 60 seconds. |
-| `DIRECT` | Simpler delivery with no broker backlog. | Callers wait for archive processing. Measure response time. |
-| `STREAM` with `--messaging-use both` | Buffer requests while preserving the same archive path. | Handoff can fail, repeated requests can waste work and waiting can exhaust the caller's budget. |
+### Request delivery and completion notices
 
-Compare these paths with identical workload, capacity, protections and faults. For B alone, toggle only the inbox to isolate duplicate suppression. Keep the inbox enabled in all three matrices.
+The comparison uses deadline → queue → retry with 20 waiting places. Each link gives the number of timely, acknowledged results out of 60 and the maximum caller time in simulated seconds. The two events-only reference runs come from the revised matrix. The simulator code was unchanged between checkouts.
 
-For a separate surge at 5 seconds, compare offered submissions, worker starts, waits, refusals, retries, timeouts and pending work against the matching healthy run. Include every additional arrival. The surge is outside the assessed case 3 schedules.
+| Request path | Archive path | Healthy | Slow documents at 5 s | Failure outcomes under slowdown |
+| --- | --- | --- | --- | --- |
+| Direct | Stream | [60 · 0.419 s](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) | [59 · 12.049 s](submission_evidence/use_case_3/matrix-retry-20/03-slow-documents/) | 1 overload |
+| Direct | Direct | [60 · 0.439 s](submission_evidence/use_case_3/run-direct/) | [58 · 11.813 s](submission_evidence/use_case_3/run-direct-slow/) | 2 overloads |
+| Stream | Stream | [60 · 4.437 s](submission_evidence/use_case_3/run-both/) | [41 · 15.000 s](submission_evidence/use_case_3/run-both-slow/) | 19 timeouts |
+
+Direct delivery of both steps avoids a broker, but the caller waits for the archive. Streaming only completions shortened the healthy maximum by 0.020 seconds. In the slowdown, each direct request path queued 40 submissions at the application gate, with 18 waiting at peak. Streaming the requests moved waiting ahead of the gate. Only 41 jobs reached the handler's protections and 19 expired before execution. All six runs finished with zero pending submissions.
+
+Keep the request path direct. A busy partition can delay later jobs because a consumer stays occupied while handling work. A failed broker handoff happens before worker retry begins. A lost reply can leave the caller uncertain even after work ran. Resubmitting could repeat computation. Set union tolerates the same label twice, while the inbox suppresses repeated delivery of a completion ID. A new completion ID is separate work. The [messaging reference](LAB_REFERENCE.md) describes these handoff limits.
+
+### Unusual demand
+
+The [surge exploration](submission_evidence/use_case_3/run-surge/) added two requests at each of 45 arrivals from 5 seconds onward. Compared with the [healthy baseline](submission_evidence/use_case_3/matrix-retry-20/00-baseline/), offered work rose from 60 to 150 and worker starts rose from 60 to 150. The `queued` events in `events.jsonl` identify 63 distinct waiting submissions, up from zero. At most two waited at once. Peak active computations rose from two to four. All 150 received acknowledged results within 0.540 seconds. Neither run had refusals, retries, timeouts or pending work. The queue absorbed brief bursts with normal service times. Slow documents held slots much longer, even at the base arrival rate. Surge is outside the assessed case 3 menu.
 
 ## 4. My three problems and predictions
 
@@ -169,7 +178,57 @@ Adding retry inside the queue lets a refused request try another worker while ho
 
 ## 7. Recovery and streaming investigation
 
-Vary partition count from one to three with two consumers fixed. Compare partition assignments, reader activity and backlog to see whether keys distribute work evenly. Then vary retention with replay enabled and compare against a matching run without replay. Check which IDs remain available and whether processing them again changes archive counts. Inspect all 12 photo copies independently of archive recovery.
+### Keys, partitions and parallelism
+
+The [stream implementation](../week06/messaging_streaming.py) assigns each partition to the consumer given by its partition number modulo the consumer count. Counts below come from grouping `events` in `state.sqlite3` by `partition_id`. For streams carrying both kinds of messages, only `job` records count as requests.
+
+| Partitions / consumers | Key | Records per partition | Healthy, only notices streamed | Slow documents, requests and notices streamed |
+| --- | --- | --- | --- | --- |
+| 1 / 2 | Conversation | 60 | [60/60](submission_evidence/use_case_3/run-one-partition/) | [19/60](submission_evidence/use_case_3/run-both-one/) |
+| 3 / 2 | Conversation | 15, 15, 30 | [60/60](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) | [41/60](submission_evidence/use_case_3/run-both-slow/) |
+| 3 / 2 | Request | 22, 18, 20 | [60/60](submission_evidence/use_case_3/run-request-key/) | [45/60](submission_evidence/use_case_3/run-both-request/) |
+| 3 / 3 | Request | 22, 18, 20 | [60/60](submission_evidence/use_case_3/run-three-consumers/) | [58/60](submission_evidence/use_case_3/run-both-three/) |
+
+Compare rows within each column. All four healthy runs had a maximum caller time of 0.419034 seconds and zero final reader lag. With one partition only one consumer could handle jobs. During the slowdown, 41 callers timed out and 35 worker completions were late. With three conversation partitions and two consumers, partitions 0 and 2 sent 45 jobs to one consumer and 15 to the other. Request keys improved the split to 42 and 18 but can separate messages from one conversation. A third consumer gave each partition its own handler and reduced timeouts to two. This extra capacity helped streamed requests under load. The healthy archive alone showed no caller benefit from adding a consumer.
+
+### Retention and replay
+
+| Retention | Replay off | Replay on | Retained events at 60 s | Rebuilt conversation entries | Complete source |
+| --- | --- | --- | ---: | ---: | --- |
+| 120 s | [Control](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) | [Replay](submission_evidence/use_case_3/run-long-replay/) | 60 | 8 | Yes |
+| 45 s | [Control](submission_evidence/use_case_3/run-short-control/) | [Replay](submission_evidence/use_case_3/run-short-replay/) | 16 | 8 | No |
+
+At 45 seconds of retention, only completion IDs numbered 0044 through 0059 remained at the end. Both replay runs built eight latest conversation entries and generated zero new requests. The same view size hid the loss of 44 historical events. Replay rebuilds a separate memory view, so this test cannot establish that replay restores an archive. In all four runs, the live archive still contained the same 60 distinct completion IDs exactly once. Keep 120 seconds for the full simulated history at the cost of retaining more records.
+
+Across the 14 additional probes, each archive ID matched one completed submission with no extras or omissions. All 12 photo copies held both labels, and no submissions or reader records remained pending at 60 seconds. The [inbox-off](submission_evidence/use_case_3/run-inbox-off/) and [inbox-on](submission_evidence/use_case_3/run-inbox-on/) comparisons in section 5 separately test duplicate delivery.
+
+### Additional investigation commands
+
+Run from the repository root using new output paths for repetitions. Section 5 contains the commands for the two matrix controls.
+
+```powershell
+$py='.\.venv\Scripts\python.exe'
+$lab='final_project/distributed_ai_lab.py'
+$dest='final_project/submission_evidence/use_case_3'
+$common='--use-case 3 --requests 60 --duration 60s --recover-at 25s --event-use archive --conflicts STATE_CRDT --inbox on --deadline 15s --queue-limit 20 --mitigation deadline --mitigation queue --mitigation retry'.Split(' ')
+$events='--messaging-streaming STREAM --messaging-use events'.Split(' ')
+$both='--messaging-streaming STREAM --messaging-use both'.Split(' ')
+$slow='--fault slow-documents@5s'.Split(' ')
+& $py $lab run @common --messaging-streaming DIRECT --output "$dest/run-direct"
+& $py $lab run @common @both --output "$dest/run-both"
+& $py $lab run @common --messaging-streaming DIRECT @slow --output "$dest/run-direct-slow"
+& $py $lab run @common @both @slow --output "$dest/run-both-slow"
+& $py $lab run @common @events --fault surge@5s --exploratory --output "$dest/run-surge"
+& $py $lab run @common @events --partitions 1 --output "$dest/run-one-partition"
+& $py $lab run @common @events --event-key request --output "$dest/run-request-key"
+& $py $lab run @common @events --event-key request --consumers 3 --output "$dest/run-three-consumers"
+& $py $lab run @common @events --retention 120s --replay on --output "$dest/run-long-replay"
+& $py $lab run @common @events --retention 45s --replay on --output "$dest/run-short-replay"
+& $py $lab run @common @events --retention 45s --output "$dest/run-short-control"
+& $py $lab run @common @both @slow --partitions 1 --output "$dest/run-both-one"
+& $py $lab run @common @both @slow --event-key request --output "$dest/run-both-request"
+& $py $lab run @common @both @slow --event-key request --consumers 3 --output "$dest/run-both-three"
+```
 
 ## 8. Recommendation and limitations
 
