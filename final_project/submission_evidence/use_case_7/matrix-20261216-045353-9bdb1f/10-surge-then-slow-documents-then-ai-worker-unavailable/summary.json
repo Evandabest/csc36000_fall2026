@@ -1,0 +1,168 @@
+{
+  "active_ai_worker_calls_at_stop": 0,
+  "case": 7,
+  "counts": {
+    "accepted_submissions": 89,
+    "ai_worker_completions": 89,
+    "ai_worker_starts": 89,
+    "completed": 89,
+    "dependency-error": 11,
+    "offered": 150,
+    "overloaded": 50,
+    "owner_n0": 73,
+    "owner_n2": 16,
+    "peak_ai_worker_active": 8,
+    "runner_rejections": 50,
+    "submitted": 150,
+    "transport_attempts": 150
+  },
+  "exploratory": false,
+  "fault_order": [
+    "surge",
+    "slow-documents",
+    "ai-worker-unavailable"
+  ],
+  "latency": {
+    "note": "Caller outcomes, including failures; pending work is reported separately.",
+    "p50": 0.275972,
+    "p95": 3.280806,
+    "samples": 150,
+    "unit": "simulated seconds"
+  },
+  "messaging": {
+    "counters": {
+      "deliveries": 184,
+      "peak_outbox": 3,
+      "peak_retained": 92,
+      "processed": 92,
+      "published": 92,
+      "records_removed": 0,
+      "stale_memory_updates_ignored": 2
+    },
+    "cursors": [
+      {
+        "partition": 0,
+        "position": 82,
+        "reader": "execution"
+      },
+      {
+        "partition": 1,
+        "position": 91,
+        "reader": "execution"
+      },
+      {
+        "partition": 2,
+        "position": 92,
+        "reader": "execution"
+      },
+      {
+        "partition": 0,
+        "position": 82,
+        "reader": "knowledge"
+      },
+      {
+        "partition": 1,
+        "position": 91,
+        "reader": "knowledge"
+      },
+      {
+        "partition": 2,
+        "position": 92,
+        "reader": "knowledge"
+      }
+    ],
+    "duplicate_usage_charges": 0,
+    "outbox_pending": 0,
+    "reader_lag": [
+      {
+        "partition": 0,
+        "pending_records": 0,
+        "reader": "knowledge"
+      },
+      {
+        "partition": 1,
+        "pending_records": 0,
+        "reader": "knowledge"
+      },
+      {
+        "partition": 2,
+        "pending_records": 0,
+        "reader": "knowledge"
+      },
+      {
+        "partition": 0,
+        "pending_records": 0,
+        "reader": "execution"
+      },
+      {
+        "partition": 1,
+        "pending_records": 0,
+        "reader": "execution"
+      },
+      {
+        "partition": 2,
+        "pending_records": 0,
+        "reader": "execution"
+      }
+    ],
+    "retained_events": 92,
+    "state": {
+      "knowledge": {
+        "alpha:alpha-conversation-0": "{\"version\": 164, \"text\": \"Policy answer: consult the current department document.\", \"deleted\": false, \"reference\": \"\"}",
+        "alpha:alpha-conversation-1": "{\"version\": 133, \"text\": \"Policy answer: consult the current department document.\", \"deleted\": false, \"reference\": \"\"}",
+        "alpha:alpha-conversation-2": "{\"version\": 162, \"text\": \"Policy answer: consult the current department document.\", \"deleted\": false, \"reference\": \"\"}",
+        "alpha:alpha-conversation-3": "{\"version\": 179, \"text\": \"Policy answer: consult the current department document.\", \"deleted\": false, \"reference\": \"\"}",
+        "alpha:policy-catalog": "{\"version\": 10003, \"text\": \"\", \"deleted\": true, \"reference\": \"\"}",
+        "beta:beta-conversation-0": "{\"version\": 96, \"text\": \"Policy answer: consult the current department document.\", \"deleted\": false, \"reference\": \"\"}",
+        "beta:beta-conversation-1": "{\"version\": 97, \"text\": \"Policy answer: consult the current department document.\", \"deleted\": false, \"reference\": \"\"}",
+        "beta:beta-conversation-2": "{\"version\": 98, \"text\": \"Policy answer: consult the current department document.\", \"deleted\": false, \"reference\": \"\"}",
+        "beta:beta-conversation-3": "{\"version\": 171, \"text\": \"Policy answer: consult the current department document.\", \"deleted\": false, \"reference\": \"\"}"
+      }
+    },
+    "stored_results": 92,
+    "usage_charges": 0
+  },
+  "mitigation_order": [],
+  "pending_requests": 0,
+  "replay": {
+    "new_requests": 0,
+    "reader": "replay-memory",
+    "records": 9,
+    "source_complete": true
+  },
+  "simulated_seconds": 60.0,
+  "tenant_counts": {
+    "alpha": {
+      "completed": 73,
+      "dependency-error": 8,
+      "offered": 124,
+      "overloaded": 43
+    },
+    "beta": {
+      "completed": 16,
+      "dependency-error": 3,
+      "offered": 26,
+      "overloaded": 7
+    }
+  },
+  "title": "Department AI policy assistants",
+  "week06": {
+    "keys": {
+      "n0": 89,
+      "n1": 89,
+      "n2": 89
+    },
+    "leaders": {
+      "n0": "n0",
+      "n1": "n0",
+      "n2": "n0"
+    },
+    "operations": 178,
+    "rpc_count": 17100,
+    "shared_labels": {
+      "n0": {},
+      "n1": {},
+      "n2": {}
+    }
+  }
+}
