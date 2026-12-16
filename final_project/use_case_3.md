@@ -3,7 +3,7 @@
 **Report due: December 16, 2026, at 6:30 p.m.** Submit it on the main branch of your group's repository.
 
 - Student name: Atif Tausif
-- Group: [Group name]
+- Group: Atif Tausif and Evan Haque
 - Setup checkout: `cc6a8bb90f7eac9e4e1132bd02c19644480956ab`
 - Matrix checkout: `5284b5e41efe31357edac8eb1464870fd3e4799c`
 - Additional investigations checkout: `41afed2edc29f1abda6cc9cca39c11aa7d00328e`
@@ -21,7 +21,7 @@ My case description and exact requirements are in `final_project/use_cases/use_c
 
 All times are simulated. Measure from original submission, including any wait. Count a result only when it is fresh, acknowledged and on time. Use `observations.jsonl` to match each submission to its storage key and write acknowledgment.
 
-| Required outcome | Schedule or probe | Revised matrix verdict | Verified evidence |
+| Required outcome | Schedule or probe | Met / not met / not demonstrated | Evidence and explanation |
 | --- | --- | --- | --- |
 | 60/60 qualifying results within 15 seconds | Healthy | Met | [Baseline observations](submission_evidence/use_case_3/matrix-retry-20/00-baseline/observations.jsonl) show 60 qualifying results. Maximum time was 0.419034 s. |
 | At least 57/60 qualifying results within 15 seconds. Every other submission must explicitly fail within 15 seconds. | All 15 fault schedules | Met | [All fault schedules](submission_evidence/use_case_3/matrix-retry-20/matrix.json) had 59 or 60 qualifying results. The seven overloads took at most 10.306204 s. |
@@ -31,7 +31,7 @@ All times are simulated. Measure from original submission, including any wait. C
 
 ### How the revised design was verified
 
-[Section 5](#5-experiments-and-evidence) links each schedule to its run. The verdict applies to the revised chain only. For each run, the 60 distinct submission numbers in `observations.jsonl` account for every arrival. Subtracting arrival from finish time includes time spent waiting and retrying. The longest caller time was 12.049231 seconds. Seven schedules had one explicit overload each, always submission 51 in this fixed workload. For example, the [slow-document observations](submission_evidence/use_case_3/matrix-retry-20/03-slow-documents/observations.jsonl) show that submission arriving at 17 seconds and failing after three attempts at 27.306204 seconds.
+Section 5 links each schedule to its run. The verdict applies to the revised chain only. For each run, the 60 distinct submission numbers in `observations.jsonl` account for every arrival. Subtracting arrival from finish time includes time spent waiting and retrying. The longest caller time was 12.049231 seconds. Seven schedules had one explicit overload each, always submission 51 in this fixed workload. For example, the [slow-document observations](submission_evidence/use_case_3/matrix-retry-20/03-slow-documents/observations.jsonl) show that submission arriving at 17 seconds and failing after three attempts at 27.306204 seconds.
 
 For each run, the unique `result_committed` and `event_published` IDs in `events.jsonl` matched the completed requests. Each ID appeared once in the archive, checked against the event IDs inside the SQLite `state` rows for reader `archive`. The inbox suppressed 344 repeats across the revised runs. IDs recur across independent simulations, so each comparison used only one run's records.
 
@@ -39,22 +39,24 @@ Faults cleared at 25 seconds. The [split summary](submission_evidence/use_case_3
 
 ## 2. Storage and coordination decisions
 
-These are candidates for testing. The design favors accepting independent additions during a split. In exchange, two departments may temporarily see different labels.
+The design lets both departments add labels during a split, even though they may temporarily see different versions of a photo. Section 5 gives the evidence for the three storage settings tested individually. The other rows explain how the remaining settings apply to this workflow.
 
-| Topic | Proposed setting | Reason and tradeoff |
-| --- | --- | --- |
-| Partitioning | `HASH_MOD` | Hash each photo key to an owner. Placement is simple, but adding nodes can move keys. |
-| Request routing | `FORWARD` | Alpha enters at n0 and Beta at n2. Forwarding can require an extra hop across a broken link. |
-| Leader replication | `MULTI_LEADER` | Let both sides accept additions. A single leader simplifies ordering but may be unreachable from one side. |
-| Replication | `STATE` | Copy label state during repair. Sending the whole set is affordable for two labels but costs more as sets grow. |
-| Write completion | `ACK_ONE` | One acknowledgment may keep isolated writes available. Until copying finishes, losing that node risks losing the only copy. A quorum needs two of three nodes. |
-| Conflict resolution | `STATE_CRDT` | Merge by set union. Either arrival order yields the same two labels and repeating an addition leaves the set unchanged. Replacement can erase an earlier label. This design assumes additions only. |
-| Processing guarantees and resume | `AT_LEAST_ONCE`, `LOG` | Resume an uncertain storage step from the log. Repeated additions are safe under union. Archive effects need their own duplicate check. |
-| Session models | `NO_SESSION` | Accept temporarily stale reads. The case requires convergence by 60 seconds and does not require immediate visibility across departments. |
-| Leader election | `RAFT_STYLE` | Keep the default coordinator selection at setup and topology changes. Election alone cannot merge competing values. |
-| Atomic commit | `SINGLE_KEY_ONLY` | Each addition changes one photo. This workflow never exercises a two-key transaction, so it cannot establish atomicity between storage and the archive. |
+| Topic | My choice | Alternative or relevance | Tradeoff and evidence |
+| --- | --- | --- | --- |
+| Partitioning | `HASH_MOD` | A hash maps each photo key to an owner. | Placement is simple, but adding nodes can move keys. |
+| Request routing | `FORWARD` | Alpha enters through n0 and Beta through n2. | Forwarding can require an extra hop across a broken link. |
+| Leader replication | `MULTI_LEADER` | `SINGLE_LEADER` simplifies write ordering. | Both sides could accept additions. During the split, multiple leaders acknowledged 60/60 writes versus 39/60 with one leader. |
+| Replication | `STATE` | Nodes exchange their label sets during repair. | Copying the whole set is inexpensive for two labels. The cost grows with the set. |
+| Write completion | `ACK_ONE` | `ACK_QUORUM` needs two of three nodes. | One acknowledgment allowed 60/60 writes versus 39/60 with quorum. Losing the accepting node before replication could lose the only copy. |
+| Conflict resolution | `STATE_CRDT` | `APP_RECONCILE` replaces competing values. | Set union preserved both labels in 12/12 copies versus 0/12 with replacement. |
+| Processing guarantees and resume | `AT_LEAST_ONCE`, `LOG` | The log lets the system resume an uncertain storage step. | Set union tolerates repeated additions. Archive entries need a separate duplicate check. |
+| Session models | `NO_SESSION` | The case requires convergence by 60 simulated seconds. | A department may temporarily read stale labels before the copies agree. |
+| Leader election | `RAFT_STYLE` | The default policy selects a coordinator at setup and when the topology changes. | Election alone cannot merge competing values. |
+| Atomic commit | `SINGLE_KEY_ONLY` | Each addition changes one photo. | The case never runs a two-key transaction, so it cannot establish atomicity between storage and the archive. |
 
-For the split at 5 seconds, compare the candidate against three separate runs. Change only one setting in each run. Predict that `APP_RECONCILE` can lose a label even when writes succeed, `SINGLE_LEADER` can prevent isolated clients from reaching the writer, and `ACK_QUORUM` can prevent n2 from acknowledging writes. Check both acknowledgments and final sets. Earlier successful additions could hide later rejections.
+Before testing the split at 5 simulated seconds, I predicted that replacement could lose a label despite a successful write, a single leader could become unreachable, and quorum could prevent n2 from acknowledging writes. Each comparison changed one setting. Checking both acknowledgments and final sets mattered because earlier additions could hide later rejections.
+
+Set union gives the same result whichever label arrives first. Adding a label again leaves the set unchanged. This approach assumes that departments only add labels.
 
 ## 3. Messaging and streaming
 
@@ -62,17 +64,21 @@ The candidate sends requests directly to workers and streams completion notices 
 
 ### Request delivery and completion notices
 
-The comparison uses deadline → queue → retry with 20 waiting places. Each link gives the number of timely, acknowledged results out of 60 and the maximum caller time in simulated seconds. The two events-only reference runs come from the revised matrix. The simulator code was unchanged between checkouts.
+All six runs used deadline → queue → retry with 20 waiting places. The two runs that streamed only completion events came from the revised matrix. The simulator code stayed the same between checkouts.
 
-| Request path | Archive path | Healthy | Slow documents at 5 s | Failure outcomes under slowdown |
-| --- | --- | --- | --- | --- |
-| Direct | Stream | [60 · 0.419 s](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) | [59 · 12.049 s](submission_evidence/use_case_3/matrix-retry-20/03-slow-documents/) | 1 overload |
-| Direct | Direct | [60 · 0.439 s](submission_evidence/use_case_3/run-direct/) | [58 · 11.813 s](submission_evidence/use_case_3/run-direct-slow/) | 2 overloads |
-| Stream | Stream | [60 · 4.437 s](submission_evidence/use_case_3/run-both/) | [41 · 15.000 s](submission_evidence/use_case_3/run-both-slow/) | 19 timeouts |
+| Configuration | Purpose and activities | Result and evidence | Benefit / cost |
+| --- | --- | --- | --- |
+| `STREAM` with `--messaging-use events` | Send requests directly to workers and stream completion notices to the archive. | [Healthy](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) 60/60, [slow documents](submission_evidence/use_case_3/matrix-retry-20/03-slow-documents/) 59/60 | Callers can finish before the archive catches up. Reader progress needs a separate check. |
+| `DIRECT` | Deliver requests and archive updates directly. | [Healthy](submission_evidence/use_case_3/run-direct/) 60/60, [slow documents](submission_evidence/use_case_3/run-direct-slow/) 58/60 | No broker is needed, but callers wait for the archive. |
+| `STREAM` with `--messaging-use both` | Stream both worker requests and archive notices. | [Healthy](submission_evidence/use_case_3/run-both/) 60/60, [slow documents](submission_evidence/use_case_3/run-both-slow/) 41/60 | The stream buffers incoming work, but waiting for a consumer uses part of the caller's deadline. |
 
-Direct delivery of both steps avoids a broker, but the caller waits for the archive. Streaming only completions shortened the healthy maximum by 0.020 seconds. In the slowdown, each direct request path queued 40 submissions at the application gate, with 18 waiting at peak. Streaming the requests moved waiting ahead of the gate. Only 41 jobs reached the handler's protections and 19 expired before execution. All six runs finished with zero pending submissions.
+The counts show timely, acknowledged results. Under healthy conditions, streaming only completion notices reduced the maximum caller time by 0.020 simulated seconds, from 0.439 with direct delivery to 0.419. Streaming both requests and notices raised the maximum to 4.437 simulated seconds.
 
-Keep the request path direct. A busy partition can delay later jobs because a consumer stays occupied while handling work. A failed broker handoff happens before worker retry begins. A lost reply can leave the caller uncertain even after work ran. Resubmitting could repeat computation. Set union tolerates the same label twice, while the inbox suppresses repeated delivery of a completion ID. A new completion ID is separate work. The [messaging reference](LAB_REFERENCE.md) describes these handoff limits.
+When slow processing began at 5 simulated seconds, streaming only notices produced one overload and a maximum caller time of 12.049 simulated seconds. Fully direct delivery produced two overloads and a maximum of 11.813 simulated seconds. In both runs, 40 submissions waited at the application gate, with 18 waiting at peak.
+
+Streaming requests moved the wait ahead of the gate. Only 41 jobs reached the handler's protections. The remaining 19 timed out before execution, and the maximum caller time reached 15.000 simulated seconds. All six runs ended with zero pending submissions.
+
+Keep the request path direct. A busy partition can delay later jobs because a consumer stays occupied while handling work. A failed broker handoff happens before worker retry begins. A lost reply can leave the caller uncertain even after work ran. Resubmitting could repeat computation. Set union tolerates the same label twice, while the inbox suppresses repeated delivery of a completion ID. A new completion ID is separate work. The messaging reference describes these handoff limits.
 
 ### Unusual demand
 
@@ -80,7 +86,7 @@ The [surge exploration](submission_evidence/use_case_3/run-surge/) added two req
 
 ## 4. My three problems and predictions
 
-| Problem | What happens and why it matters | CLI name | Prediction |
+| Problem | What happens and why it matters | CLI name | My prediction |
 | --- | --- | --- | --- |
 | A | A network partition isolates n2 from n0 and n1. The departments can create conflicting copies. | `network-split` | Local acknowledgments should continue and repair should combine both sets. |
 | B | Duplicate publication delivers two copies with the same event ID. | `duplicate-events` | The inbox should suppress the second archive effect. With it off, expect repeated rows. |
@@ -96,48 +102,58 @@ Predictions below assume the candidate storage and inbox settings throughout. Ex
 
 ### Schedule results
 
-Cells link to the complete run and show timely, fresh, acknowledged results out of 60. **Bold counts missed the target.** The last column gives the longest caller time in the revised run, including failures. D means deadline, Q means queue and R means retry. Only the revised chain uses 20 waiting places.
+Each count links to the full run and shows how many of 60 submissions received fresh, acknowledged results within 15 simulated seconds. **Bold counts missed the target.** The protected runs in the table used a deadline followed by a queue with 12 waiting places.
 
-| Schedule | Prediction | None | D→Q | Q→D | D→Q→R | Revised max (s) | Revised overloads | Revised archive rows / IDs | Revised verdict |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| No problem | 60 timely acknowledgments with either chain. Little waiting. | [60](submission_evidence/use_case_3/matrix-unprotected/00-baseline/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/00-baseline/) | [60](submission_evidence/use_case_3/matrix-queue-deadline/00-baseline/) | [60](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) | 0.419034 | 0 | 60 / 60 | Met |
-| A | Temporary divergence, then repair. The queue should have little effect. | [60](submission_evidence/use_case_3/matrix-unprotected/01-network-split/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/01-network-split/) | [60](submission_evidence/use_case_3/matrix-queue-deadline/01-network-split/) | [60](submission_evidence/use_case_3/matrix-retry-20/01-network-split/) | 0.419034 | 0 | 60 / 60 | Met |
-| B | Repeated deliveries but no duplicate rows with either chain. | [60](submission_evidence/use_case_3/matrix-unprotected/02-duplicate-events/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/02-duplicate-events/) | [60](submission_evidence/use_case_3/matrix-queue-deadline/02-duplicate-events/) | [60](submission_evidence/use_case_3/matrix-retry-20/02-duplicate-events/) | 0.419034 | 0 | 60 / 60 | Met |
-| C | Most exposure to slow work. Expect more refusals without the queue and more waiting with it. | **[41](submission_evidence/use_case_3/matrix-unprotected/03-slow-documents/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/03-slow-documents/)** | **[44](submission_evidence/use_case_3/matrix-queue-deadline/03-slow-documents/)** | [59](submission_evidence/use_case_3/matrix-retry-20/03-slow-documents/) | 12.049231 | 1 | 59 / 59 | Met |
-| A→B | The split begins first. The inbox should suppress duplicates even while n2 is isolated. | [60](submission_evidence/use_case_3/matrix-unprotected/04-network-split-then-duplicate-events/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/04-network-split-then-duplicate-events/) | [60](submission_evidence/use_case_3/matrix-queue-deadline/04-network-split-then-duplicate-events/) | [60](submission_evidence/use_case_3/matrix-retry-20/04-network-split-then-duplicate-events/) | 0.419034 | 0 | 60 / 60 | Met |
-| B→A | More publications exposed to duplication than A→B. Less time isolated. | [60](submission_evidence/use_case_3/matrix-unprotected/06-duplicate-events-then-network-split/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/06-duplicate-events-then-network-split/) | [60](submission_evidence/use_case_3/matrix-queue-deadline/06-duplicate-events-then-network-split/) | [60](submission_evidence/use_case_3/matrix-retry-20/06-duplicate-events-then-network-split/) | 0.419034 | 0 | 60 / 60 | Met |
-| A→C | Slow work starts at 10 seconds. Queuing may delay writes until after repair. | **[45](submission_evidence/use_case_3/matrix-unprotected/05-network-split-then-slow-documents/)** | **[51](submission_evidence/use_case_3/matrix-deadline-queue/05-network-split-then-slow-documents/)** | **[51](submission_evidence/use_case_3/matrix-queue-deadline/05-network-split-then-slow-documents/)** | [60](submission_evidence/use_case_3/matrix-retry-20/05-network-split-then-slow-documents/) | 9.615506 | 0 | 60 / 60 | Met |
-| C→A | Earlier slowdown should cause more contention than A→C. Waiting may shorten exposure to the split. | **[41](submission_evidence/use_case_3/matrix-unprotected/08-slow-documents-then-network-split/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/08-slow-documents-then-network-split/)** | **[44](submission_evidence/use_case_3/matrix-queue-deadline/08-slow-documents-then-network-split/)** | [59](submission_evidence/use_case_3/matrix-retry-20/08-slow-documents-then-network-split/) | 12.049231 | 1 | 59 / 59 | Met |
-| B→C | Early duplicate traffic should affect the reader. Later slow work should drive worker refusals. | **[45](submission_evidence/use_case_3/matrix-unprotected/07-duplicate-events-then-slow-documents/)** | **[51](submission_evidence/use_case_3/matrix-deadline-queue/07-duplicate-events-then-slow-documents/)** | **[51](submission_evidence/use_case_3/matrix-queue-deadline/07-duplicate-events-then-slow-documents/)** | [60](submission_evidence/use_case_3/matrix-retry-20/07-duplicate-events-then-slow-documents/) | 9.615506 | 0 | 60 / 60 | Met |
-| C→B | Earlier slow work should increase waiting. Delayed completions may encounter B. | **[41](submission_evidence/use_case_3/matrix-unprotected/09-slow-documents-then-duplicate-events/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/09-slow-documents-then-duplicate-events/)** | **[44](submission_evidence/use_case_3/matrix-queue-deadline/09-slow-documents-then-duplicate-events/)** | [59](submission_evidence/use_case_3/matrix-retry-20/09-slow-documents-then-duplicate-events/) | 12.049231 | 1 | 59 / 59 | Met |
-| A→B→C | Late slowdown should cause less contention than C first. Expect repair and inbox suppression. | **[53](submission_evidence/use_case_3/matrix-unprotected/10-network-split-then-duplicate-events-then-slow-documents/)** | [57](submission_evidence/use_case_3/matrix-deadline-queue/10-network-split-then-duplicate-events-then-slow-documents/) | [57](submission_evidence/use_case_3/matrix-queue-deadline/10-network-split-then-duplicate-events-then-slow-documents/) | [59](submission_evidence/use_case_3/matrix-retry-20/10-network-split-then-duplicate-events-then-slow-documents/) | 5.106303 | 1 | 59 / 59 | Met |
-| A→C→B | Waiting may push completions into the late duplicate window during the split. | **[45](submission_evidence/use_case_3/matrix-unprotected/11-network-split-then-slow-documents-then-duplicate-events/)** | **[51](submission_evidence/use_case_3/matrix-deadline-queue/11-network-split-then-slow-documents-then-duplicate-events/)** | **[51](submission_evidence/use_case_3/matrix-queue-deadline/11-network-split-then-slow-documents-then-duplicate-events/)** | [60](submission_evidence/use_case_3/matrix-retry-20/11-network-split-then-slow-documents-then-duplicate-events/) | 9.615506 | 0 | 60 / 60 | Met |
-| B→A→C | Early duplicates and a late slowdown. Expect less queue pressure than B→C→A. | **[53](submission_evidence/use_case_3/matrix-unprotected/12-duplicate-events-then-network-split-then-slow-documents/)** | [57](submission_evidence/use_case_3/matrix-deadline-queue/12-duplicate-events-then-network-split-then-slow-documents/) | [57](submission_evidence/use_case_3/matrix-queue-deadline/12-duplicate-events-then-network-split-then-slow-documents/) | [59](submission_evidence/use_case_3/matrix-retry-20/12-duplicate-events-then-network-split-then-slow-documents/) | 5.106303 | 1 | 59 / 59 | Met |
-| B→C→A | Slow work may delay some acknowledgments until the short split ends. Early duplicates should be suppressed. | **[45](submission_evidence/use_case_3/matrix-unprotected/13-duplicate-events-then-slow-documents-then-network-split/)** | **[51](submission_evidence/use_case_3/matrix-deadline-queue/13-duplicate-events-then-slow-documents-then-network-split/)** | **[51](submission_evidence/use_case_3/matrix-queue-deadline/13-duplicate-events-then-slow-documents-then-network-split/)** | [60](submission_evidence/use_case_3/matrix-retry-20/13-duplicate-events-then-slow-documents-then-network-split/) | 9.615506 | 0 | 60 / 60 | Met |
-| C→A→B | Early contention may reduce successful writes during isolation. Later duplicates should leave one row per ID. | **[41](submission_evidence/use_case_3/matrix-unprotected/14-slow-documents-then-network-split-then-duplicate-events/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/14-slow-documents-then-network-split-then-duplicate-events/)** | **[44](submission_evidence/use_case_3/matrix-queue-deadline/14-slow-documents-then-network-split-then-duplicate-events/)** | [59](submission_evidence/use_case_3/matrix-retry-20/14-slow-documents-then-network-split-then-duplicate-events/) | 12.049231 | 1 | 59 / 59 | Met |
-| C→B→A | Early contention should resemble C→A→B. More completions may encounter duplicates and fewer writes may encounter isolation. | **[41](submission_evidence/use_case_3/matrix-unprotected/15-slow-documents-then-duplicate-events-then-network-split/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/15-slow-documents-then-duplicate-events-then-network-split/)** | **[44](submission_evidence/use_case_3/matrix-queue-deadline/15-slow-documents-then-duplicate-events-then-network-split/)** | [59](submission_evidence/use_case_3/matrix-retry-20/15-slow-documents-then-duplicate-events-then-network-split/) | 12.049231 | 1 | 59 / 59 | Met |
+| Schedule | Prediction | Without protections: outcome and evidence | With protections: outcome and evidence |
+| --- | --- | --- | --- |
+| No problem | 60 timely acknowledgments with either chain. Little waiting. | [60](submission_evidence/use_case_3/matrix-unprotected/00-baseline/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/00-baseline/) |
+| A | Temporary divergence, then repair. The queue should have little effect. | [60](submission_evidence/use_case_3/matrix-unprotected/01-network-split/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/01-network-split/) |
+| B | Repeated deliveries but no duplicate rows with either chain. | [60](submission_evidence/use_case_3/matrix-unprotected/02-duplicate-events/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/02-duplicate-events/) |
+| C | Most exposure to slow work. Expect more refusals without the queue and more waiting with it. | **[41](submission_evidence/use_case_3/matrix-unprotected/03-slow-documents/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/03-slow-documents/)** |
+| A→B | The split begins first. The inbox should suppress duplicates even while n2 is isolated. | [60](submission_evidence/use_case_3/matrix-unprotected/04-network-split-then-duplicate-events/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/04-network-split-then-duplicate-events/) |
+| B→A | More publications exposed to duplication than A→B. Less time isolated. | [60](submission_evidence/use_case_3/matrix-unprotected/06-duplicate-events-then-network-split/) | [60](submission_evidence/use_case_3/matrix-deadline-queue/06-duplicate-events-then-network-split/) |
+| A→C | Slow work starts at 10 seconds. Queuing may delay writes until after repair. | **[45](submission_evidence/use_case_3/matrix-unprotected/05-network-split-then-slow-documents/)** | **[51](submission_evidence/use_case_3/matrix-deadline-queue/05-network-split-then-slow-documents/)** |
+| C→A | Earlier slowdown should cause more contention than A→C. Waiting may shorten exposure to the split. | **[41](submission_evidence/use_case_3/matrix-unprotected/08-slow-documents-then-network-split/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/08-slow-documents-then-network-split/)** |
+| B→C | Early duplicate traffic should affect the reader. Later slow work should drive worker refusals. | **[45](submission_evidence/use_case_3/matrix-unprotected/07-duplicate-events-then-slow-documents/)** | **[51](submission_evidence/use_case_3/matrix-deadline-queue/07-duplicate-events-then-slow-documents/)** |
+| C→B | Earlier slow work should increase waiting. Delayed completions may encounter B. | **[41](submission_evidence/use_case_3/matrix-unprotected/09-slow-documents-then-duplicate-events/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/09-slow-documents-then-duplicate-events/)** |
+| A→B→C | Late slowdown should cause less contention than C first. Expect repair and inbox suppression. | **[53](submission_evidence/use_case_3/matrix-unprotected/10-network-split-then-duplicate-events-then-slow-documents/)** | [57](submission_evidence/use_case_3/matrix-deadline-queue/10-network-split-then-duplicate-events-then-slow-documents/) |
+| A→C→B | Waiting may push completions into the late duplicate window during the split. | **[45](submission_evidence/use_case_3/matrix-unprotected/11-network-split-then-slow-documents-then-duplicate-events/)** | **[51](submission_evidence/use_case_3/matrix-deadline-queue/11-network-split-then-slow-documents-then-duplicate-events/)** |
+| B→A→C | Early duplicates and a late slowdown. Expect less queue pressure than B→C→A. | **[53](submission_evidence/use_case_3/matrix-unprotected/12-duplicate-events-then-network-split-then-slow-documents/)** | [57](submission_evidence/use_case_3/matrix-deadline-queue/12-duplicate-events-then-network-split-then-slow-documents/) |
+| B→C→A | Slow work may delay some acknowledgments until the short split ends. Early duplicates should be suppressed. | **[45](submission_evidence/use_case_3/matrix-unprotected/13-duplicate-events-then-slow-documents-then-network-split/)** | **[51](submission_evidence/use_case_3/matrix-deadline-queue/13-duplicate-events-then-slow-documents-then-network-split/)** |
+| C→A→B | Early contention may reduce successful writes during isolation. Later duplicates should leave one row per ID. | **[41](submission_evidence/use_case_3/matrix-unprotected/14-slow-documents-then-network-split-then-duplicate-events/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/14-slow-documents-then-network-split-then-duplicate-events/)** |
+| C→B→A | Early contention should resemble C→A→B. More completions may encounter duplicates and fewer writes may encounter isolation. | **[41](submission_evidence/use_case_3/matrix-unprotected/15-slow-documents-then-duplicate-events-then-network-split/)** | **[44](submission_evidence/use_case_3/matrix-deadline-queue/15-slow-documents-then-duplicate-events-then-network-split/)** |
+
+The [unprotected matrix](submission_evidence/use_case_3/matrix-unprotected/matrix.json) met all requirements in 5/16 schedules. Adding the [deadline and queue](submission_evidence/use_case_3/matrix-deadline-queue/matrix.json) raised that to 7/16. The earlier slow processing began, the fewer submissions succeeded.
+
+### Reversing the protection order
+
+Putting the [queue before the deadline](submission_evidence/use_case_3/matrix-queue-deadline/matrix.json) produced the same counts as the protected column in every schedule. All 60 submissions succeeded in each run without slow documents ([baseline](submission_evidence/use_case_3/matrix-queue-deadline/00-baseline/), [A](submission_evidence/use_case_3/matrix-queue-deadline/01-network-split/), [B](submission_evidence/use_case_3/matrix-queue-deadline/02-duplicate-events/), [A→B](submission_evidence/use_case_3/matrix-queue-deadline/04-network-split-then-duplicate-events/), [B→A](submission_evidence/use_case_3/matrix-queue-deadline/06-duplicate-events-then-network-split/)).
+
+When C started at 5 simulated seconds, 44/60 succeeded in each run ([C](submission_evidence/use_case_3/matrix-queue-deadline/03-slow-documents/), [C→A](submission_evidence/use_case_3/matrix-queue-deadline/08-slow-documents-then-network-split/), [C→B](submission_evidence/use_case_3/matrix-queue-deadline/09-slow-documents-then-duplicate-events/), [C→A→B](submission_evidence/use_case_3/matrix-queue-deadline/14-slow-documents-then-network-split-then-duplicate-events/), [C→B→A](submission_evidence/use_case_3/matrix-queue-deadline/15-slow-documents-then-duplicate-events-then-network-split/)). Starting C at 10 seconds raised that count to 51/60 ([A→C](submission_evidence/use_case_3/matrix-queue-deadline/05-network-split-then-slow-documents/), [B→C](submission_evidence/use_case_3/matrix-queue-deadline/07-duplicate-events-then-slow-documents/), [A→C→B](submission_evidence/use_case_3/matrix-queue-deadline/11-network-split-then-slow-documents-then-duplicate-events/), [B→C→A](submission_evidence/use_case_3/matrix-queue-deadline/13-duplicate-events-then-slow-documents-then-network-split/)). When C started at 15 seconds, both runs reached the target of 57/60 ([A→B→C](submission_evidence/use_case_3/matrix-queue-deadline/10-network-split-then-duplicate-events-then-slow-documents/), [B→A→C](submission_evidence/use_case_3/matrix-queue-deadline/12-duplicate-events-then-network-split-then-slow-documents/)). Overall, the reversed order also passed 7/16 schedules.
+
+### Adding retries and increasing the queue limit
+
+The [revised matrix](submission_evidence/use_case_3/matrix-retry-20/matrix.json) used deadline → queue → retry with 20 waiting places. **All 16 schedules met every requirement.** The maximum caller times below include failures and use simulated seconds. Each count applies to a single run.
+
+**Without C**, all 60 submissions succeeded, none overloaded and the longest response took 0.419034 seconds. Each archive held 60 rows for 60 distinct completion IDs ([baseline](submission_evidence/use_case_3/matrix-retry-20/00-baseline/), [A](submission_evidence/use_case_3/matrix-retry-20/01-network-split/), [B](submission_evidence/use_case_3/matrix-retry-20/02-duplicate-events/), [A→B](submission_evidence/use_case_3/matrix-retry-20/04-network-split-then-duplicate-events/), [B→A](submission_evidence/use_case_3/matrix-retry-20/06-duplicate-events-then-network-split/)).
+
+**With C at 5 seconds**, 59/60 submissions succeeded and one received an explicit overload response. The longest response took 12.049231 seconds. Each archive held 59 rows for 59 distinct IDs ([C](submission_evidence/use_case_3/matrix-retry-20/03-slow-documents/), [C→A](submission_evidence/use_case_3/matrix-retry-20/08-slow-documents-then-network-split/), [C→B](submission_evidence/use_case_3/matrix-retry-20/09-slow-documents-then-duplicate-events/), [C→A→B](submission_evidence/use_case_3/matrix-retry-20/14-slow-documents-then-network-split-then-duplicate-events/), [C→B→A](submission_evidence/use_case_3/matrix-retry-20/15-slow-documents-then-duplicate-events-then-network-split/)).
+
+**With C at 10 seconds**, all 60 submissions succeeded with no overloads. The longest response took 9.615506 seconds. Each archive held 60 rows for 60 distinct IDs ([A→C](submission_evidence/use_case_3/matrix-retry-20/05-network-split-then-slow-documents/), [B→C](submission_evidence/use_case_3/matrix-retry-20/07-duplicate-events-then-slow-documents/), [A→C→B](submission_evidence/use_case_3/matrix-retry-20/11-network-split-then-slow-documents-then-duplicate-events/), [B→C→A](submission_evidence/use_case_3/matrix-retry-20/13-duplicate-events-then-slow-documents-then-network-split/)).
+
+**With C at 15 seconds**, 59/60 submissions succeeded and one received an explicit overload response. The longest response took 5.106303 seconds. Each archive held 59 rows for 59 distinct IDs ([A→B→C](submission_evidence/use_case_3/matrix-retry-20/10-network-split-then-duplicate-events-then-slow-documents/), [B→A→C](submission_evidence/use_case_3/matrix-retry-20/12-duplicate-events-then-network-split-then-slow-documents/)).
 
 All 64 matrix runs ended with zero pending requests. Every result outside the success count was an explicit overload within 15 seconds. Each run had both labels exactly once in all 12 node/photo combinations. For every run the unique completion IDs in the SQLite events table matched the completed requests and the archive had exactly one row per ID. A failed submission produced no completion to archive. These checks use `observations.jsonl`, `summary.json` and `state.sqlite3` in each linked folder.
 
-The [unprotected matrix](submission_evidence/use_case_3/matrix-unprotected/matrix.json) met all requirements in 5/16 schedules. [Deadline first](submission_evidence/use_case_3/matrix-deadline-queue/matrix.json) and [queue first](submission_evidence/use_case_3/matrix-queue-deadline/matrix.json) each passed 7/16. The [revised matrix](submission_evidence/use_case_3/matrix-retry-20/matrix.json) passed 16/16. With C starting at 5 seconds, the original queue improved the count from 41 to 44. With C starting at 10 seconds it improved from 45 to 51, and at 15 seconds from 53 to 57. Across those groups, the position of C predicted success counts better than the order of A and B.
-
 ### Individual comparisons
 
-Each link contains the command in `config.json` and the full evidence. The split comparisons use set union, multiple leaders and one acknowledgment unless the row specifies a change.
+Each linked folder includes the command in `config.json` and the full results. With replacement, all 60 writes received timely acknowledgments in both the [healthy run](submission_evidence/use_case_3/run-replacement-healthy/) and the [network split](submission_evidence/use_case_3/run-replacement-split/). Yet every copy held only `bird`. Switching to [set union during the split](submission_evidence/use_case_3/run-merge-split/) preserved both labels on all 12 copies while keeping all 60 timely acknowledgments.
 
-| Probe | Timely acknowledged / 60 | Copies with both labels / 12 | Archive rows / unique IDs |
-| --- | ---: | ---: | ---: |
-| [Replacement, healthy](submission_evidence/use_case_3/run-replacement-healthy/) | 60 | 0 | 60 / 60 |
-| [Replacement, A](submission_evidence/use_case_3/run-replacement-split/) | 60 | 0 | 60 / 60 |
-| [Set union, A](submission_evidence/use_case_3/run-merge-split/) | 60 | 12 | 60 / 60 |
-| [Single leader, A](submission_evidence/use_case_3/run-single-split/) | 39 | 12 | 60 / 60 |
-| [Quorum, A](submission_evidence/use_case_3/run-quorum-split/) | 39 | 12 | 60 / 60 |
-| [Inbox off, B](submission_evidence/use_case_3/run-inbox-off/) | 60 | 12 | 105 / 60 |
-| [Inbox on, B](submission_evidence/use_case_3/run-inbox-on/) | 60 | 12 | 60 / 60 |
-| [Retry with 12 waiting places, C](submission_evidence/use_case_3/run-retry-slow/) | 54 | 12 | 54 / 54 |
-| [Retry with 20 waiting places, C](submission_evidence/use_case_3/run-retry-20-slow/) | 59 | 12 | 59 / 59 |
+Starting from set union, multiple leaders and one required acknowledgment, each comparison changed one setting. Switching to a [single leader](submission_evidence/use_case_3/run-single-split/) or [quorum acknowledgment](submission_evidence/use_case_3/run-quorum-split/) reduced timely acknowledgments to 39/60. All 12 copies still held both labels, so checking only the final labels would have hidden 21 failed writes per run. Each of these five storage tests produced 60 archive rows for 60 unique completion IDs.
 
-Replacement left only `bird` in every copy even without a split. With set union, all copies retained both labels during the final check. Single-leader and quorum runs each reported 60 completions but only 39 acknowledged writes. Final labels alone would have hidden those 21 failures. In the duplicate test the inbox suppressed 45 repeats, preserving the same 60 distinct IDs.
+During duplicate delivery, both runs acknowledged all 60 requests on time and preserved both labels on all 12 copies. With the [inbox disabled](submission_evidence/use_case_3/run-inbox-off/), 60 unique IDs produced 105 archive rows. The [enabled inbox](submission_evidence/use_case_3/run-inbox-on/) suppressed all 45 repeats, leaving one row per ID.
+
+During slow processing, retry with [12 waiting places](submission_evidence/use_case_3/run-retry-slow/) produced 54 timely acknowledgments out of 60. Increasing the limit to [20 waiting places](submission_evidence/use_case_3/run-retry-20-slow/) raised that count to 59. Both runs preserved all 12 label sets and archived each distinct completion once, producing 54 and 59 rows respectively.
 
 ### Reproduction
 
@@ -176,7 +192,7 @@ $revised='--deadline 15s --queue-limit 20 --mitigation deadline --mitigation que
 The original comparison used `--deadline 15s --queue-limit 12`. First omit request mitigations. Then compare these orders, especially for A→C, A→B→C and C→B→A.
 
 1. `--mitigation deadline --mitigation queue` starts the timer before admission. A caller can time out while waiting.
-2. `--mitigation queue --mitigation deadline` checks the remaining budget after admission. The [engine](lab/engine.py) subtracts time since arrival, so waiting never grants a fresh 15 seconds. A request held too long could already be late when checked.
+2. `--mitigation queue --mitigation deadline` checks the remaining budget after admission. The engine subtracts time since arrival, so waiting never grants a fresh 15 seconds. A request held too long could already be late when checked.
 
 Both orders produced the same success counts and maximum caller times in all 16 schedules. For A→C, A→B→C and C→B→A respectively, peak waiting counts were 10, 6 and 11. Worker starts were 51, 57 and 44, with 9, 3 and 16 worker refusals. Neither order retried or reached the 15-second deadline. Both admitted up to four active requests, but the selected worker could still have both slots occupied.
 
@@ -188,27 +204,21 @@ Adding retry inside the queue lets a refused request try another worker while ho
 
 ### Keys, partitions and parallelism
 
-The [stream implementation](../week06/messaging_streaming.py) assigns each partition to the consumer given by its partition number modulo the consumer count. Counts below come from grouping `events` in `state.sqlite3` by `partition_id`. For streams carrying both kinds of messages, only `job` records count as requests.
+The stream implementation assigns each partition to the consumer given by its partition number modulo the consumer count. Counts below come from grouping `events` in `state.sqlite3` by `partition_id`. For streams carrying both kinds of messages, only `job` records count as requests.
 
-| Partitions / consumers | Key | Records per partition | Healthy, only notices streamed | Slow documents, requests and notices streamed |
-| --- | --- | --- | --- | --- |
-| 1 / 2 | Conversation | 60 | [60/60](submission_evidence/use_case_3/run-one-partition/) | [19/60](submission_evidence/use_case_3/run-both-one/) |
-| 3 / 2 | Conversation | 15, 15, 30 | [60/60](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) | [41/60](submission_evidence/use_case_3/run-both-slow/) |
-| 3 / 2 | Request | 22, 18, 20 | [60/60](submission_evidence/use_case_3/run-request-key/) | [45/60](submission_evidence/use_case_3/run-both-request/) |
-| 3 / 3 | Request | 22, 18, 20 | [60/60](submission_evidence/use_case_3/run-three-consumers/) | [58/60](submission_evidence/use_case_3/run-both-three/) |
+With only completion notices streamed, all four healthy configurations delivered 60/60 results with the same maximum caller time of 0.419034 simulated seconds and zero final reader lag. With two consumers and conversation keys, [one partition](submission_evidence/use_case_3/run-one-partition/) received all 60 notices, while [three partitions](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) received 15, 15 and 30. Switching to request keys distributed the notices as 22, 18 and 20 with both [two consumers](submission_evidence/use_case_3/run-request-key/) and [three consumers](submission_evidence/use_case_3/run-three-consumers/).
 
-Compare rows within each column. All four healthy runs had a maximum caller time of 0.419034 seconds and zero final reader lag. With one partition only one consumer could handle jobs. During the slowdown, 41 callers timed out and 35 worker completions were late. With three conversation partitions and two consumers, partitions 0 and 2 sent 45 jobs to one consumer and 15 to the other. Request keys improved the split to 42 and 18 but can separate messages from one conversation. A third consumer gave each partition its own handler and reduced timeouts to two. This extra capacity helped streamed requests under load. The healthy archive alone showed no caller benefit from adding a consumer.
+The same partition assignments mattered more when the stream carried requests and notices during slow processing. With [one partition and two consumers](submission_evidence/use_case_3/run-both-one/), only one consumer could handle the 60 jobs. Just 19 callers succeeded, 41 timed out and 35 worker completions arrived late. With [three partitions and conversation keys](submission_evidence/use_case_3/run-both-slow/), 41/60 succeeded. The consumer responsible for partitions 0 and 2 handled 45 jobs, leaving 15 for the other consumer.
+
+[Request keys with two consumers](submission_evidence/use_case_3/run-both-request/) split the jobs 42 to 18 and raised success to 45/60, though messages from one conversation could now land on different partitions. Adding a [third consumer](submission_evidence/use_case_3/run-both-three/) gave each partition its own handler. Success rose to 58/60 with only two timeouts. The extra consumer helped streamed requests under load but gave callers no measurable benefit in the healthy archive runs.
 
 ### Retention and replay
 
-| Retention | Replay off | Replay on | Retained events at 60 s | Rebuilt conversation entries | Complete source |
-| --- | --- | --- | ---: | ---: | --- |
-| 120 s | [Control](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) | [Replay](submission_evidence/use_case_3/run-long-replay/) | 60 | 8 | Yes |
-| 45 s | [Control](submission_evidence/use_case_3/run-short-control/) | [Replay](submission_evidence/use_case_3/run-short-replay/) | 16 | 8 | No |
+At the 60-second simulated cutoff, both the [120-second control](submission_evidence/use_case_3/matrix-retry-20/00-baseline/) and the [120-second replay](submission_evidence/use_case_3/run-long-replay/) retained all 60 events. With 45 seconds of retention, the [control](submission_evidence/use_case_3/run-short-control/) and [replay](submission_evidence/use_case_3/run-short-replay/) retained only 16 events, covering completion IDs 0044 through 0059.
 
-At 45 seconds of retention, only completion IDs numbered 0044 through 0059 remained at the end. Both replay runs built eight latest conversation entries and generated zero new requests. The same view size hid the loss of 44 historical events. Replay rebuilds a separate memory view, so this test cannot establish that replay restores an archive. In all four runs, the live archive still contained the same 60 distinct completion IDs exactly once. Keep 120 seconds for the full simulated history at the cost of retaining more records.
+Both replay runs rebuilt eight current conversation entries without generating new requests. The identical view sizes hid the loss of 44 historical events from the shorter stream. Replay rebuilt a separate memory view, so the test cannot establish whether it could restore a lost archive. The live archive contained all 60 distinct completion IDs exactly once in each of the four runs. I recommend 120 seconds of retention to preserve the full simulated history at the cost of storing more records.
 
-Across the 14 additional probes, each archive ID matched one completed submission with no extras or omissions. All 12 photo copies held both labels, and no submissions or reader records remained pending at 60 seconds. The [inbox-off](submission_evidence/use_case_3/run-inbox-off/) and [inbox-on](submission_evidence/use_case_3/run-inbox-on/) comparisons in section 5 separately test duplicate delivery.
+Across the 14 additional probes, each archive ID matched one completed submission with no extras or omissions. All 12 photo copies held both labels, and no submissions or reader records remained pending at 60 seconds. Section 5 covers the separate duplicate delivery tests.
 
 ### Additional investigation commands
 
@@ -240,8 +250,35 @@ $slow='--fault slow-documents@5s'.Split(' ')
 
 ## 8. Recommendation and limitations
 
-[Provide the final command or configuration and explain the tradeoffs. State whether every fixed requirement is met, not met, or not demonstrated. Describe unresolved problems and when another configuration might be preferable. Label all measured times as simulated.]
+I recommend letting both departments add labels locally and merging their sets after a split. The [replacement run](submission_evidence/use_case_3/run-replacement-split/summary.json) explains why the merge matters. All 60 writes were acknowledged, yet every copy ended with only `bird`. With [set union](submission_evidence/use_case_3/run-merge-split/summary.json), all 12 copies retained both labels.
+
+### Recommended configuration
+
+For storage, I recommend `MULTI_LEADER` and `ACK_ONE` so either department can save additions during a split. Replicas may temporarily disagree. With `STATE` replication and `STATE_CRDT` conflict resolution, the nodes exchange and merge their label sets after communication returns.
+
+Send requests directly to workers so callers avoid waiting for a broker. Use `STREAM` for completion events and enable `--inbox on` for the `archive` reader to suppress duplicate effects by event ID. Three partitions, two consumers, conversation keys and 120 simulated seconds of retention preserve the full run for replay without requiring a third consumer.
+
+Apply deadline, queue and retry in that order. The 15-second simulated deadline covers waiting and up to three attempts with exponential backoff. Allow 20 waiting requests and use four application workers plus two AI workers with two computation slots each. In the [slow-document run](submission_evidence/use_case_3/matrix-retry-20/03-slow-documents/summary.json), waiting peaked at 18 requests and 85 worker attempts produced 59 successful results.
+
+The [saved configuration](submission_evidence/use_case_3/matrix-retry-20/00-baseline/config.json) includes the exact matrix command and all defaults. **Every fixed requirement was met in all 16 schedules** of the [revised matrix](submission_evidence/use_case_3/matrix-retry-20/matrix.json). All times below are simulated.
+
+- **Responses — met.** The healthy run delivered 60/60 fresh, acknowledged results. Each fault schedule delivered at least 59/60 against a target of 57. The seven remaining submissions across all runs received explicit overload responses. The longest caller time was 12.049231 seconds, within the 15-second limit.
+- **Recovery — met.** At 60 seconds, no request was pending. All four photos on all three nodes contained each label exactly once in every schedule. The final snapshots establish recovery by the cutoff. They leave the exact convergence time unknown.
+- **Archive — met.** Matching completion IDs within each run accounted for 953 events and 953 archive entries across the matrix, with no missing, extra or repeated IDs. Section 5 links each schedule to its evidence.
+
+### When I would change the design
+
+If a department needed an acknowledged addition to survive permanent loss of the accepting node, I would favor quorum acknowledgment and test permanent failures separately. That choice would sacrifice availability during isolation. The [quorum comparison](submission_evidence/use_case_3/run-quorum-split/summary.json) acknowledged only 39 of 60 writes. Simple union also assumes additions only. If researchers could retract an incorrect label, an older replica could restore it during a merge. A removal policy would need to distinguish a deliberate retraction from a concurrent addition.
+
+The fixed workload also limits the performance conclusion. The [surge](submission_evidence/use_case_3/run-surge/summary.json) completed 150 requests at normal processing speeds. It did not test a surge combined with slow processing. I would test that combination next because retries hold admission slots during backoff and could increase contention. The simulator's fixed answers and worker rotation (`REAL_AI_SERVICES.md`) leave real model accuracy and production response times untested.
 
 ## 9. Individual contribution and sources
 
-[Explain what you personally ran, observed, and analyzed. Cite readings and link the evidence in your case's `submission_evidence/use_case_3/` folder. Commit your report and complete evidence folder to your group repository's main branch.]
+I chose the wildlife labeling case, created the Python virtual environment and proposed testing multi-leader writes, one acknowledgment, set merging, streamed completions and inbox deduplication. My plan covered all 16 schedules for three faults, comparing two protection orders against a baseline without request protections. I focused on whether both departments could keep contributing during a split and whether every completion appeared exactly once in the archive. The [evidence folder](submission_evidence/use_case_3/) contains 64 matrix runs and 23 individual probes. The instructor supplied the simulator and storage policies.
+
+### Sources and connections to the experiments
+
+- The case description (`use_cases/use_case_3.md`) and shared experiment rules (`README.md`) define the workload, deadlines and recovery checks. They explain why a completed request with an unacknowledged write cannot count toward the target.
+- The course terminology guide (`TERMINOLOGY.md`) summarizes *StudyGuide-TopicsInResilience.pdf*, including **Retries and Idempotency** and **Delivery vs processing**. Worker retries increased attempts, while the archive inbox addressed repeated delivery separately. The [inbox-off](submission_evidence/use_case_3/run-inbox-off/summary.json) and [inbox-on](submission_evidence/use_case_3/run-inbox-on/summary.json) runs show the difference between receiving an event twice and recording its effect twice.
+- The same guide connects **State** and **Stream-Table Duality** to the *Week 07 Messaging, Streaming, and Event-Driven Systems Outline*. The [short replay](submission_evidence/use_case_3/run-short-replay/summary.json) and [long replay](submission_evidence/use_case_3/run-long-replay/summary.json) rebuilt eight current entries from 16 and 60 retained events respectively. The current view alone could not establish how much history survived.
+- The lab reference (`LAB_REFERENCE.md`), request engine (`lab/engine.py`) and messaging implementation (`../week06/messaging_streaming.py`) document how the simulator applies deadlines, rotates workers on retry, assigns partitions and replays retained records.
