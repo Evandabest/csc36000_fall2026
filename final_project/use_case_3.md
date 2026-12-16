@@ -7,7 +7,7 @@
 - Setup checkout: `cc6a8bb90f7eac9e4e1132bd02c19644480956ab`
 - Matrix checkout: `5284b5e41efe31357edac8eb1464870fd3e4799c`
 - Additional investigations checkout: `41afed2edc29f1abda6cc9cca39c11aa7d00328e`
-- Final exam choice: [Choose one: individual presentation or 100-question multiple-choice quiz]
+- Final exam choice: Individual Presentation
 
 Presentations will be recorded for later evaluation.
 
