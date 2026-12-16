@@ -3,7 +3,7 @@
 **Report due: December 16, 2026, at 6:30 p.m.** Submitted on the main branch of my group's repository.
 
 - Student name: Yasmin Guerra Flores
-- Group: [GROUP NAME]
+- Group: Yasmin Guerra, Evan Haque, Karl Savinsky, Atif Tausif
 - Repository checkout commit: `fa924436cb4ed1cb952ccf6c1494e3d0eafe059d` (also recorded as `repository_commit` in every run's `config.json`)
 - Final exam choice: 100-question multiple-choice quiz
 
