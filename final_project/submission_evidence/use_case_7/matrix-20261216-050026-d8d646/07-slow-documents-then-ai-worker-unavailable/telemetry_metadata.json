@@ -1,0 +1,38 @@
+{
+  "schema_version": "distributed-ai-observability/2",
+  "run_id": "7ee99d55f0f34468a24976dc17a92552",
+  "use_case": 7,
+  "configuration_hash": "2f60934a000f75260c971d08af12e6fb47b9113a51f2155cd47a93fd98fc4ba5",
+  "seed": 7,
+  "service": "distributed-ai-lab",
+  "environment": "classroom-simulation",
+  "instructor_commit": "fa924436cb4ed1cb952ccf6c1494e3d0eafe059d",
+  "repository_commit": "fa924436cb4ed1cb952ccf6c1494e3d0eafe059d",
+  "clock": "simulated_seconds",
+  "sample_probability": 1.0,
+  "messaging": "STREAM",
+  "messaging_use": "events",
+  "mitigation_order": [
+    "deadline",
+    "degrade",
+    "bulkhead",
+    "retry",
+    "attempt-timeout"
+  ],
+  "fixture_version": "fixed-responses-v1",
+  "ai_quality": "not_evaluated",
+  "synthetic_epoch_ns": 1700000000000000000,
+  "opentelemetry_sdk_version": "1.45.3",
+  "retention": "all records for this finite run",
+  "owner": "supplied instrumentation; diagnostic queries are optional",
+  "export": "OpenTelemetry SDK span JSON (not OTLP wire JSON)",
+  "pipeline": "context enrichment -> content exclusion -> JSONL and local SQLite",
+  "unavailable": [
+    "real inference",
+    "tokens",
+    "monetary cost",
+    "AI answer quality",
+    "OS CPU or RAM",
+    "RPC wall latency"
+  ]
+}

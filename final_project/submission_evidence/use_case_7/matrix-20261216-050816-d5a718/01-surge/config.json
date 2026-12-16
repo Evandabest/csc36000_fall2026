@@ -1,0 +1,95 @@
+{
+  "allowed_lateness": 5.0,
+  "attempt_timeout": 1.0,
+  "backoff": "exponential",
+  "breaker_cooldown": 2.0,
+  "breaker_threshold": 2,
+  "cancel_remote": true,
+  "case": {
+    "defaults": {
+      "partitioning": "DIRECTORY",
+      "request_routing": "DIRECTORY_TIER"
+    },
+    "number": 7,
+    "question": "How can both departments receive useful responses while policy records stay current through delays and restarts?",
+    "service_seconds": 0.3,
+    "situation": "Two departments share an AI service. A busy department must not crowd out the other, and a withdrawn policy must stay withdrawn after a restart.",
+    "slug": "department-assistants",
+    "suggested_faults": [
+      "slow-documents",
+      "ai-worker-unavailable",
+      "surge"
+    ],
+    "summary_fraction": 0.7,
+    "title": "Department AI policy assistants"
+  },
+  "command": "'/mnt/c/Users/bladi/Desktop/Modern Computing/csc36000_fall2026-1/.venv-ai-lab/bin/python' final_project/distributed_ai_lab.py matrix --use-case 7 --duration 60s --messaging-streaming STREAM --messaging-use events --event-use knowledge --replay on --outbox on --workers 8 --cancel-remote on --runners 4 --runner-capacity 2 --problems surge slow-documents ai-worker-unavailable --deadline 2.8s --attempt-timeout 1s --max-attempts 2 --mitigation deadline --mitigation bulkhead --mitigation degrade --mitigation retry --mitigation attempt-timeout",
+  "compaction": false,
+  "consumers": 2,
+  "dead_letter": false,
+  "deadline": 2.8,
+  "duration": 60.0,
+  "event_key": "conversation",
+  "event_uses": [
+    "knowledge"
+  ],
+  "exploratory": false,
+  "faults": [
+    {
+      "at": 5.0,
+      "name": "surge"
+    }
+  ],
+  "idempotent_consumers": false,
+  "inbox": false,
+  "instructor_commit": "fa924436cb4ed1cb952ccf6c1494e3d0eafe059d",
+  "jitter": false,
+  "late_policy": "revise",
+  "max_attempts": 2,
+  "messaging": "STREAM",
+  "messaging_use": "events",
+  "min_in_sync": 2,
+  "mitigations": [
+    "deadline",
+    "bulkhead",
+    "degrade",
+    "retry",
+    "attempt-timeout"
+  ],
+  "modes": {
+    "atomic_commit": "SINGLE_KEY_ONLY",
+    "conflicts": "APP_RECONCILE",
+    "leader_election": "RAFT_STYLE",
+    "leader_replication": "",
+    "partitioning": "DIRECTORY",
+    "processing_guarantees": "AT_LEAST_ONCE",
+    "replication": "STATE",
+    "request_routing": "DIRECTORY_TIER",
+    "resume": "LOG",
+    "session_models": "NO_SESSION",
+    "write_completion": "ACK_QUORUM"
+  },
+  "outbox": true,
+  "partitions": 3,
+  "pending_limit": 200,
+  "producer_acks": "all",
+  "queue_limit": 20,
+  "rate": 3.0,
+  "rate_limit": 5.0,
+  "rate_policy": "token-bucket",
+  "recover_at": 25.0,
+  "replay": true,
+  "repository_commit": "fa924436cb4ed1cb952ccf6c1494e3d0eafe059d",
+  "requests": 60,
+  "retention": 120.0,
+  "retry_policy": "transient",
+  "runner_capacity": 2,
+  "runners": 4,
+  "seed": 7,
+  "state_location": "local",
+  "state_recovery": "changelog",
+  "time_basis": "event",
+  "window_advance": 10.0,
+  "window_size": 10.0,
+  "workers": 8
+}
