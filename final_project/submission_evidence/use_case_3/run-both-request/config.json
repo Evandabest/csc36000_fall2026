@@ -1,0 +1,93 @@
+{
+  "allowed_lateness": 5.0,
+  "attempt_timeout": 1.0,
+  "backoff": "exponential",
+  "breaker_cooldown": 2.0,
+  "breaker_threshold": 2,
+  "cancel_remote": false,
+  "case": {
+    "defaults": {
+      "leader_replication": "MULTI_LEADER",
+      "write_completion": "ACK_ONE"
+    },
+    "number": 3,
+    "question": "How can both departments add labels without one department's work overwriting the other's?",
+    "service_seconds": 0.35,
+    "situation": "Two departments use an image-labeling service for the same photographs: one adds bird and the other adds wetland. Both labels must survive.",
+    "slug": "wildlife-labeling",
+    "suggested_faults": [
+      "network-split",
+      "slow-documents",
+      "duplicate-events"
+    ],
+    "summary_fraction": 0.65,
+    "title": "AI wildlife labeling"
+  },
+  "command": "'C:\\Users\\redst\\OneDrive\\Documents\\GitHub\\csc36000_fall2026\\.venv\\Scripts\\python.exe' final_project/distributed_ai_lab.py run --use-case 3 --requests 60 --duration 60s --recover-at 25s --event-use archive --conflicts STATE_CRDT --inbox on --deadline 15s --queue-limit 20 --mitigation deadline --mitigation queue --mitigation retry --messaging-streaming STREAM --messaging-use both --fault slow-documents@5s --event-key request --output final_project/submission_evidence/use_case_3/run-both-request",
+  "compaction": false,
+  "consumers": 2,
+  "dead_letter": false,
+  "deadline": 15.0,
+  "duration": 60.0,
+  "event_key": "request",
+  "event_uses": [
+    "archive"
+  ],
+  "exploratory": false,
+  "faults": [
+    {
+      "at": 5.0,
+      "name": "slow-documents"
+    }
+  ],
+  "idempotent_consumers": false,
+  "inbox": true,
+  "instructor_commit": "41afed2edc29f1abda6cc9cca39c11aa7d00328e",
+  "jitter": false,
+  "late_policy": "revise",
+  "max_attempts": 3,
+  "messaging": "STREAM",
+  "messaging_use": "both",
+  "min_in_sync": 2,
+  "mitigations": [
+    "deadline",
+    "queue",
+    "retry"
+  ],
+  "modes": {
+    "atomic_commit": "SINGLE_KEY_ONLY",
+    "conflicts": "STATE_CRDT",
+    "leader_election": "RAFT_STYLE",
+    "leader_replication": "MULTI_LEADER",
+    "partitioning": "HASH_MOD",
+    "processing_guarantees": "AT_LEAST_ONCE",
+    "replication": "STATE",
+    "request_routing": "FORWARD",
+    "resume": "LOG",
+    "session_models": "NO_SESSION",
+    "write_completion": "ACK_ONE"
+  },
+  "outbox": false,
+  "partitions": 3,
+  "pending_limit": 200,
+  "producer_acks": "all",
+  "queue_limit": 20,
+  "rate": 3.0,
+  "rate_limit": 5.0,
+  "rate_policy": "token-bucket",
+  "recover_at": 25.0,
+  "replay": false,
+  "repository_commit": "41afed2edc29f1abda6cc9cca39c11aa7d00328e",
+  "requests": 60,
+  "retention": 120.0,
+  "retry_policy": "transient",
+  "runner_capacity": 2,
+  "runners": 2,
+  "seed": 7,
+  "state_location": "local",
+  "state_recovery": "changelog",
+  "time_basis": "event",
+  "window_advance": 10.0,
+  "window_size": 10.0,
+  "workers": 4
+}

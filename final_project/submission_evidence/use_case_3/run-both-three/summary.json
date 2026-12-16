@@ -1,0 +1,233 @@
+{
+  "active_ai_worker_calls_at_stop": 0,
+  "case": 3,
+  "counts": {
+    "accepted_submissions": 60,
+    "ai_worker_completions": 60,
+    "ai_worker_starts": 60,
+    "completed": 58,
+    "entered_deadline": 60,
+    "entered_queue": 60,
+    "entered_retry": 60,
+    "late_ai_worker_completions": 2,
+    "offered": 60,
+    "owner_n1": 43,
+    "owner_n2": 15,
+    "peak_ai_worker_active": 4,
+    "peak_queue:all": 3,
+    "retries": 5,
+    "runner_rejections": 5,
+    "submitted": 60,
+    "timed-out": 2,
+    "transport_attempts": 65,
+    "week06_view_mismatches": 54
+  },
+  "exploratory": false,
+  "fault_order": [
+    "slow-documents"
+  ],
+  "latency": {
+    "note": "Caller outcomes, including failures; pending work is reported separately.",
+    "p50": 6.663869,
+    "p95": 13.847608,
+    "samples": 60,
+    "unit": "simulated seconds"
+  },
+  "messaging": {
+    "counters": {
+      "archive_updates": 58,
+      "deliveries": 236,
+      "handled_execution": 60,
+      "peak_outbox": 0,
+      "peak_retained": 118,
+      "processed": 58,
+      "published": 118,
+      "records_removed": 0
+    },
+    "cursors": [
+      {
+        "partition": 0,
+        "position": 117,
+        "reader": "archive"
+      },
+      {
+        "partition": 1,
+        "position": 118,
+        "reader": "archive"
+      },
+      {
+        "partition": 2,
+        "position": 114,
+        "reader": "archive"
+      },
+      {
+        "partition": 0,
+        "position": 117,
+        "reader": "execution"
+      },
+      {
+        "partition": 1,
+        "position": 118,
+        "reader": "execution"
+      },
+      {
+        "partition": 2,
+        "position": 114,
+        "reader": "execution"
+      }
+    ],
+    "duplicate_usage_charges": 0,
+    "outbox_pending": 0,
+    "reader_lag": [
+      {
+        "partition": 0,
+        "pending_records": 0,
+        "reader": "archive"
+      },
+      {
+        "partition": 1,
+        "pending_records": 0,
+        "reader": "archive"
+      },
+      {
+        "partition": 2,
+        "pending_records": 0,
+        "reader": "archive"
+      },
+      {
+        "partition": 0,
+        "pending_records": 0,
+        "reader": "execution"
+      },
+      {
+        "partition": 1,
+        "pending_records": 0,
+        "reader": "execution"
+      },
+      {
+        "partition": 2,
+        "pending_records": 0,
+        "reader": "execution"
+      }
+    ],
+    "retained_events": 118,
+    "state": {
+      "archive": {
+        "case-3-0000-0:completed": "{\"conversation\": \"alpha-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 0}, \"event_id\": \"case-3-0000-0:completed\", \"kind\": \"answer\", \"occurred\": 0.4911308262255795, \"request_id\": \"case-3-0000-0\", \"schema\": 1, \"sequence\": 0, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0001-0:completed": "{\"conversation\": \"alpha-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 1}, \"event_id\": \"case-3-0001-0:completed\", \"kind\": \"answer\", \"occurred\": 0.751196448367762, \"request_id\": \"case-3-0001-0\", \"schema\": 1, \"sequence\": 3, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0002-0:completed": "{\"conversation\": \"alpha-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 2}, \"event_id\": \"case-3-0002-0:completed\", \"kind\": \"answer\", \"occurred\": 1.005249392181878, \"request_id\": \"case-3-0002-0\", \"schema\": 1, \"sequence\": 6, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0003-0:completed": "{\"conversation\": \"alpha-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 3}, \"event_id\": \"case-3-0003-0:completed\", \"kind\": \"answer\", \"occurred\": 1.412699821868141, \"request_id\": \"case-3-0003-0\", \"schema\": 1, \"sequence\": 9, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0004-0:completed": "{\"conversation\": \"beta-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 4}, \"event_id\": \"case-3-0004-0:completed\", \"kind\": \"answer\", \"occurred\": 1.8173322745609506, \"request_id\": \"case-3-0004-0\", \"schema\": 1, \"sequence\": 12, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0005-0:completed": "{\"conversation\": \"beta-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 5}, \"event_id\": \"case-3-0005-0:completed\", \"kind\": \"answer\", \"occurred\": 2.1326792519439812, \"request_id\": \"case-3-0005-0\", \"schema\": 1, \"sequence\": 15, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0006-0:completed": "{\"conversation\": \"beta-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 6}, \"event_id\": \"case-3-0006-0:completed\", \"kind\": \"answer\", \"occurred\": 2.5366757147830095, \"request_id\": \"case-3-0006-0\", \"schema\": 1, \"sequence\": 18, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0007-0:completed": "{\"conversation\": \"beta-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 7}, \"event_id\": \"case-3-0007-0:completed\", \"kind\": \"answer\", \"occurred\": 2.7405453000864357, \"request_id\": \"case-3-0007-0\", \"schema\": 1, \"sequence\": 21, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0008-0:completed": "{\"conversation\": \"alpha-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 8}, \"event_id\": \"case-3-0008-0:completed\", \"kind\": \"answer\", \"occurred\": 3.0431874553742717, \"request_id\": \"case-3-0008-0\", \"schema\": 1, \"sequence\": 24, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0009-0:completed": "{\"conversation\": \"alpha-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 9}, \"event_id\": \"case-3-0009-0:completed\", \"kind\": \"answer\", \"occurred\": 3.481424022912747, \"request_id\": \"case-3-0009-0\", \"schema\": 1, \"sequence\": 27, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0010-0:completed": "{\"conversation\": \"alpha-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 10}, \"event_id\": \"case-3-0010-0:completed\", \"kind\": \"answer\", \"occurred\": 3.9766842251993397, \"request_id\": \"case-3-0010-0\", \"schema\": 1, \"sequence\": 30, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0011-0:completed": "{\"conversation\": \"alpha-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 11}, \"event_id\": \"case-3-0011-0:completed\", \"kind\": \"answer\", \"occurred\": 4.028834219794708, \"request_id\": \"case-3-0011-0\", \"schema\": 1, \"sequence\": 33, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0012-0:completed": "{\"conversation\": \"beta-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 12}, \"event_id\": \"case-3-0012-0:completed\", \"kind\": \"answer\", \"occurred\": 4.343980603852752, \"request_id\": \"case-3-0012-0\", \"schema\": 1, \"sequence\": 36, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0013-0:completed": "{\"conversation\": \"beta-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 13}, \"event_id\": \"case-3-0013-0:completed\", \"kind\": \"answer\", \"occurred\": 4.741967379560916, \"request_id\": \"case-3-0013-0\", \"schema\": 1, \"sequence\": 39, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0014-0:completed": "{\"conversation\": \"beta-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 14}, \"event_id\": \"case-3-0014-0:completed\", \"kind\": \"answer\", \"occurred\": 5.0341735115011, \"request_id\": \"case-3-0014-0\", \"schema\": 1, \"sequence\": 42, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0015-0:completed": "{\"conversation\": \"beta-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 15}, \"event_id\": \"case-3-0015-0:completed\", \"kind\": \"answer\", \"occurred\": 8.522519249380277, \"request_id\": \"case-3-0015-0\", \"schema\": 1, \"sequence\": 45, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0016-0:completed": "{\"conversation\": \"alpha-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 16}, \"event_id\": \"case-3-0016-0:completed\", \"kind\": \"answer\", \"occurred\": 9.037224478648946, \"request_id\": \"case-3-0016-0\", \"schema\": 1, \"sequence\": 48, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0017-0:completed": "{\"conversation\": \"alpha-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 17}, \"event_id\": \"case-3-0017-0:completed\", \"kind\": \"answer\", \"occurred\": 9.10599973013913, \"request_id\": \"case-3-0017-0\", \"schema\": 1, \"sequence\": 51, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0018-0:completed": "{\"conversation\": \"alpha-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 18}, \"event_id\": \"case-3-0018-0:completed\", \"kind\": \"answer\", \"occurred\": 9.405489015986635, \"request_id\": \"case-3-0018-0\", \"schema\": 1, \"sequence\": 54, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0019-0:completed": "{\"conversation\": \"alpha-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 19}, \"event_id\": \"case-3-0019-0:completed\", \"kind\": \"answer\", \"occurred\": 9.880223631638815, \"request_id\": \"case-3-0019-0\", \"schema\": 1, \"sequence\": 57, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0020-0:completed": "{\"conversation\": \"beta-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 20}, \"event_id\": \"case-3-0020-0:completed\", \"kind\": \"answer\", \"occurred\": 10.297341351278293, \"request_id\": \"case-3-0020-0\", \"schema\": 1, \"sequence\": 60, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0021-0:completed": "{\"conversation\": \"beta-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 21}, \"event_id\": \"case-3-0021-0:completed\", \"kind\": \"answer\", \"occurred\": 13.663868746382176, \"request_id\": \"case-3-0021-0\", \"schema\": 1, \"sequence\": 63, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0022-0:completed": "{\"conversation\": \"beta-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 22}, \"event_id\": \"case-3-0022-0:completed\", \"kind\": \"answer\", \"occurred\": 9.766373767238733, \"request_id\": \"case-3-0022-0\", \"schema\": 1, \"sequence\": 66, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0023-0:completed": "{\"conversation\": \"beta-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 23}, \"event_id\": \"case-3-0023-0:completed\", \"kind\": \"answer\", \"occurred\": 14.098208882982586, \"request_id\": \"case-3-0023-0\", \"schema\": 1, \"sequence\": 69, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0024-0:completed": "{\"conversation\": \"alpha-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 24}, \"event_id\": \"case-3-0024-0:completed\", \"kind\": \"answer\", \"occurred\": 12.515069470125344, \"request_id\": \"case-3-0024-0\", \"schema\": 1, \"sequence\": 72, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0025-0:completed": "{\"conversation\": \"alpha-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 25}, \"event_id\": \"case-3-0025-0:completed\", \"kind\": \"answer\", \"occurred\": 16.193611380223757, \"request_id\": \"case-3-0025-0\", \"schema\": 1, \"sequence\": 75, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0026-0:completed": "{\"conversation\": \"alpha-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 26}, \"event_id\": \"case-3-0026-0:completed\", \"kind\": \"answer\", \"occurred\": 17.42352677304688, \"request_id\": \"case-3-0026-0\", \"schema\": 1, \"sequence\": 78, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0027-0:completed": "{\"conversation\": \"alpha-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 27}, \"event_id\": \"case-3-0027-0:completed\", \"kind\": \"answer\", \"occurred\": 20.90755261838613, \"request_id\": \"case-3-0027-0\", \"schema\": 1, \"sequence\": 81, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0028-0:completed": "{\"conversation\": \"beta-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 28}, \"event_id\": \"case-3-0028-0:completed\", \"kind\": \"answer\", \"occurred\": 19.754732958438616, \"request_id\": \"case-3-0028-0\", \"schema\": 1, \"sequence\": 84, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0029-0:completed": "{\"conversation\": \"beta-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 29}, \"event_id\": \"case-3-0029-0:completed\", \"kind\": \"answer\", \"occurred\": 10.262886236132887, \"request_id\": \"case-3-0029-0\", \"schema\": 1, \"sequence\": 87, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0030-0:completed": "{\"conversation\": \"beta-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 30}, \"event_id\": \"case-3-0030-0:completed\", \"kind\": \"answer\", \"occurred\": 23.214699177297014, \"request_id\": \"case-3-0030-0\", \"schema\": 1, \"sequence\": 90, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0031-0:completed": "{\"conversation\": \"beta-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 31}, \"event_id\": \"case-3-0031-0:completed\", \"kind\": \"answer\", \"occurred\": 10.858141512409617, \"request_id\": \"case-3-0031-0\", \"schema\": 1, \"sequence\": 93, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0032-0:completed": "{\"conversation\": \"alpha-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 32}, \"event_id\": \"case-3-0032-0:completed\", \"kind\": \"answer\", \"occurred\": 24.93408236855499, \"request_id\": \"case-3-0032-0\", \"schema\": 1, \"sequence\": 96, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0033-0:completed": "{\"conversation\": \"alpha-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 33}, \"event_id\": \"case-3-0033-0:completed\", \"kind\": \"answer\", \"occurred\": 14.432473961354711, \"request_id\": \"case-3-0033-0\", \"schema\": 1, \"sequence\": 99, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0035-0:completed": "{\"conversation\": \"alpha-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 35}, \"event_id\": \"case-3-0035-0:completed\", \"kind\": \"answer\", \"occurred\": 17.85865251015751, \"request_id\": \"case-3-0035-0\", \"schema\": 1, \"sequence\": 105, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0037-0:completed": "{\"conversation\": \"beta-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 37}, \"event_id\": \"case-3-0037-0:completed\", \"kind\": \"answer\", \"occurred\": 25.38646298491736, \"request_id\": \"case-3-0037-0\", \"schema\": 1, \"sequence\": 111, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0038-0:completed": "{\"conversation\": \"beta-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 38}, \"event_id\": \"case-3-0038-0:completed\", \"kind\": \"answer\", \"occurred\": 25.825934621408205, \"request_id\": \"case-3-0038-0\", \"schema\": 1, \"sequence\": 114, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0039-0:completed": "{\"conversation\": \"beta-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 39}, \"event_id\": \"case-3-0039-0:completed\", \"kind\": \"answer\", \"occurred\": 18.311702236967502, \"request_id\": \"case-3-0039-0\", \"schema\": 1, \"sequence\": 117, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0040-0:completed": "{\"conversation\": \"alpha-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 40}, \"event_id\": \"case-3-0040-0:completed\", \"kind\": \"answer\", \"occurred\": 21.714495193119436, \"request_id\": \"case-3-0040-0\", \"schema\": 1, \"sequence\": 120, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0041-0:completed": "{\"conversation\": \"alpha-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 41}, \"event_id\": \"case-3-0041-0:completed\", \"kind\": \"answer\", \"occurred\": 27.409428666218137, \"request_id\": \"case-3-0041-0\", \"schema\": 1, \"sequence\": 123, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0042-0:completed": "{\"conversation\": \"alpha-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 42}, \"event_id\": \"case-3-0042-0:completed\", \"kind\": \"answer\", \"occurred\": 27.84760751131265, \"request_id\": \"case-3-0042-0\", \"schema\": 1, \"sequence\": 126, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0043-0:completed": "{\"conversation\": \"alpha-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 43}, \"event_id\": \"case-3-0043-0:completed\", \"kind\": \"answer\", \"occurred\": 26.42117709051922, \"request_id\": \"case-3-0043-0\", \"schema\": 1, \"sequence\": 129, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0044-0:completed": "{\"conversation\": \"beta-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 44}, \"event_id\": \"case-3-0044-0:completed\", \"kind\": \"answer\", \"occurred\": 28.203570124133385, \"request_id\": \"case-3-0044-0\", \"schema\": 1, \"sequence\": 132, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0045-0:completed": "{\"conversation\": \"beta-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 45}, \"event_id\": \"case-3-0045-0:completed\", \"kind\": \"answer\", \"occurred\": 28.620797067946455, \"request_id\": \"case-3-0045-0\", \"schema\": 1, \"sequence\": 135, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0046-0:completed": "{\"conversation\": \"beta-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 46}, \"event_id\": \"case-3-0046-0:completed\", \"kind\": \"answer\", \"occurred\": 25.250982881534, \"request_id\": \"case-3-0046-0\", \"schema\": 1, \"sequence\": 138, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0047-0:completed": "{\"conversation\": \"beta-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 47}, \"event_id\": \"case-3-0047-0:completed\", \"kind\": \"answer\", \"occurred\": 25.73903438103875, \"request_id\": \"case-3-0047-0\", \"schema\": 1, \"sequence\": 141, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0048-0:completed": "{\"conversation\": \"alpha-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 48}, \"event_id\": \"case-3-0048-0:completed\", \"kind\": \"answer\", \"occurred\": 26.81202385261797, \"request_id\": \"case-3-0048-0\", \"schema\": 1, \"sequence\": 144, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0049-0:completed": "{\"conversation\": \"alpha-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 49}, \"event_id\": \"case-3-0049-0:completed\", \"kind\": \"answer\", \"occurred\": 26.137065964840502, \"request_id\": \"case-3-0049-0\", \"schema\": 1, \"sequence\": 147, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0050-0:completed": "{\"conversation\": \"alpha-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 50}, \"event_id\": \"case-3-0050-0:completed\", \"kind\": \"answer\", \"occurred\": 26.503233400946435, \"request_id\": \"case-3-0050-0\", \"schema\": 1, \"sequence\": 150, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0051-0:completed": "{\"conversation\": \"alpha-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 51}, \"event_id\": \"case-3-0051-0:completed\", \"kind\": \"answer\", \"occurred\": 27.420524355445984, \"request_id\": \"case-3-0051-0\", \"schema\": 1, \"sequence\": 153, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0052-0:completed": "{\"conversation\": \"beta-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 52}, \"event_id\": \"case-3-0052-0:completed\", \"kind\": \"answer\", \"occurred\": 27.873935321731484, \"request_id\": \"case-3-0052-0\", \"schema\": 1, \"sequence\": 156, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0053-0:completed": "{\"conversation\": \"beta-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 53}, \"event_id\": \"case-3-0053-0:completed\", \"kind\": \"answer\", \"occurred\": 26.9974675500272, \"request_id\": \"case-3-0053-0\", \"schema\": 1, \"sequence\": 159, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0054-0:completed": "{\"conversation\": \"beta-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 54}, \"event_id\": \"case-3-0054-0:completed\", \"kind\": \"answer\", \"occurred\": 27.42338588483492, \"request_id\": \"case-3-0054-0\", \"schema\": 1, \"sequence\": 162, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0055-0:completed": "{\"conversation\": \"beta-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 55}, \"event_id\": \"case-3-0055-0:completed\", \"kind\": \"answer\", \"occurred\": 28.009067684787468, \"request_id\": \"case-3-0055-0\", \"schema\": 1, \"sequence\": 165, \"telemetry\": {}, \"tenant\": \"beta\", \"text\": \"wetland\"}",
+        "case-3-0056-0:completed": "{\"conversation\": \"alpha-conversation-0\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 56}, \"event_id\": \"case-3-0056-0:completed\", \"kind\": \"answer\", \"occurred\": 28.41361157454843, \"request_id\": \"case-3-0056-0\", \"schema\": 1, \"sequence\": 168, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0057-0:completed": "{\"conversation\": \"alpha-conversation-3\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 57}, \"event_id\": \"case-3-0057-0:completed\", \"kind\": \"answer\", \"occurred\": 28.912851001870127, \"request_id\": \"case-3-0057-0\", \"schema\": 1, \"sequence\": 171, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0058-0:completed": "{\"conversation\": \"alpha-conversation-2\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 58}, \"event_id\": \"case-3-0058-0:completed\", \"kind\": \"answer\", \"occurred\": 29.13174352860456, \"request_id\": \"case-3-0058-0\", \"schema\": 1, \"sequence\": 174, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}",
+        "case-3-0059-0:completed": "{\"conversation\": \"alpha-conversation-1\", \"data\": {\"reference\": \"classification catalog v1\", \"submission\": 59}, \"event_id\": \"case-3-0059-0:completed\", \"kind\": \"answer\", \"occurred\": 28.40405722110392, \"request_id\": \"case-3-0059-0\", \"schema\": 1, \"sequence\": 177, \"telemetry\": {}, \"tenant\": \"alpha\", \"text\": \"bird\"}"
+      }
+    },
+    "stored_results": 58,
+    "usage_charges": 0
+  },
+  "mitigation_order": [
+    "deadline",
+    "queue",
+    "retry"
+  ],
+  "pending_requests": 0,
+  "simulated_seconds": 60.0,
+  "tenant_counts": {
+    "alpha": {
+      "completed": 31,
+      "offered": 32,
+      "timed-out": 1
+    },
+    "beta": {
+      "completed": 27,
+      "offered": 28,
+      "timed-out": 1
+    }
+  },
+  "title": "AI wildlife labeling",
+  "week06": {
+    "keys": {
+      "n0": 4,
+      "n1": 4,
+      "n2": 4
+    },
+    "leaders": {
+      "n0": "n0",
+      "n1": "n0",
+      "n2": "n0"
+    },
+    "operations": 116,
+    "rpc_count": 954,
+    "shared_labels": {
+      "n0": {
+        "shared:image:0": "bird,wetland",
+        "shared:image:1": "bird,wetland",
+        "shared:image:2": "bird,wetland",
+        "shared:image:3": "bird,wetland"
+      },
+      "n1": {
+        "shared:image:0": "bird,wetland",
+        "shared:image:1": "bird,wetland",
+        "shared:image:2": "bird,wetland",
+        "shared:image:3": "bird,wetland"
+      },
+      "n2": {
+        "shared:image:0": "bird,wetland",
+        "shared:image:1": "bird,wetland",
+        "shared:image:2": "bird,wetland",
+        "shared:image:3": "bird,wetland"
+      }
+    }
+  }
+}
