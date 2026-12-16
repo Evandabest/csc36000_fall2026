@@ -1,0 +1,456 @@
+[
+  {
+    "directory": "00-baseline",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 2,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 5,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "duplicate_requests_joined": 1
+    },
+    "pending_requests": 0,
+    "fault_order": []
+  },
+  {
+    "directory": "01-lost-reply",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 106,
+      "ai_worker_starts": 106,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 106,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 2,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 46,
+      "retries": 46,
+      "duplicate_requests_joined": 4
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "lost-reply"
+    ]
+  },
+  {
+    "directory": "02-broker-outage",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 2,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 5,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "duplicate_requests_joined": 1
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "broker-outage"
+    ]
+  },
+  {
+    "directory": "03-duplicate-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 2,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 5,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "duplicate_requests_joined": 1
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "duplicate-events"
+    ]
+  },
+  {
+    "directory": "04-lost-reply-then-broker-outage",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 106,
+      "ai_worker_starts": 106,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 106,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 2,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 46,
+      "retries": 46,
+      "duplicate_requests_joined": 4
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "lost-reply",
+      "broker-outage"
+    ]
+  },
+  {
+    "directory": "05-lost-reply-then-duplicate-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 106,
+      "ai_worker_starts": 106,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 106,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 2,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 46,
+      "retries": 46,
+      "duplicate_requests_joined": 4
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "lost-reply",
+      "duplicate-events"
+    ]
+  },
+  {
+    "directory": "06-broker-outage-then-lost-reply",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 91,
+      "ai_worker_starts": 91,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 91,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 3,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 31,
+      "retries": 31,
+      "duplicate_requests_joined": 3
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "broker-outage",
+      "lost-reply"
+    ]
+  },
+  {
+    "directory": "07-broker-outage-then-duplicate-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 2,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 5,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "duplicate_requests_joined": 1
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "broker-outage",
+      "duplicate-events"
+    ]
+  },
+  {
+    "directory": "08-duplicate-events-then-lost-reply",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 91,
+      "ai_worker_starts": 91,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 91,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 3,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 31,
+      "retries": 31,
+      "duplicate_requests_joined": 3
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "duplicate-events",
+      "lost-reply"
+    ]
+  },
+  {
+    "directory": "09-duplicate-events-then-broker-outage",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 60,
+      "ai_worker_starts": 60,
+      "peak_ai_worker_active": 2,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 60,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 5,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "duplicate_requests_joined": 1
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "duplicate-events",
+      "broker-outage"
+    ]
+  },
+  {
+    "directory": "10-lost-reply-then-broker-outage-then-duplicate-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 106,
+      "ai_worker_starts": 106,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 106,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 2,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 46,
+      "retries": 46,
+      "duplicate_requests_joined": 4
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "lost-reply",
+      "broker-outage",
+      "duplicate-events"
+    ]
+  },
+  {
+    "directory": "11-lost-reply-then-duplicate-events-then-broker-outage",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 106,
+      "ai_worker_starts": 106,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 106,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 2,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 46,
+      "retries": 46,
+      "duplicate_requests_joined": 4
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "lost-reply",
+      "duplicate-events",
+      "broker-outage"
+    ]
+  },
+  {
+    "directory": "12-broker-outage-then-lost-reply-then-duplicate-events",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 91,
+      "ai_worker_starts": 91,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 91,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 3,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 31,
+      "retries": 31,
+      "duplicate_requests_joined": 3
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "broker-outage",
+      "lost-reply",
+      "duplicate-events"
+    ]
+  },
+  {
+    "directory": "13-broker-outage-then-duplicate-events-then-lost-reply",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 76,
+      "ai_worker_starts": 76,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 76,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 4,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "duplicate_requests_joined": 2,
+      "lost_ai_worker_replies": 16,
+      "retries": 16
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "broker-outage",
+      "duplicate-events",
+      "lost-reply"
+    ]
+  },
+  {
+    "directory": "14-duplicate-events-then-lost-reply-then-broker-outage",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 91,
+      "ai_worker_starts": 91,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 91,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 3,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "lost_ai_worker_replies": 31,
+      "retries": 31,
+      "duplicate_requests_joined": 3
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "duplicate-events",
+      "lost-reply",
+      "broker-outage"
+    ]
+  },
+  {
+    "directory": "15-duplicate-events-then-broker-outage-then-lost-reply",
+    "exploratory": false,
+    "counts": {
+      "offered": 66,
+      "submitted": 66,
+      "entered_deadline": 66,
+      "entered_idempotency": 66,
+      "entered_retry": 60,
+      "transport_attempts": 76,
+      "ai_worker_starts": 76,
+      "peak_ai_worker_active": 4,
+      "accepted_submissions": 60,
+      "ai_worker_completions": 76,
+      "owner_n2": 18,
+      "completed": 66,
+      "duplicate_requests_suppressed": 4,
+      "owner_n0": 23,
+      "owner_n1": 19,
+      "duplicate_requests_joined": 2,
+      "lost_ai_worker_replies": 16,
+      "retries": 16
+    },
+    "pending_requests": 0,
+    "fault_order": [
+      "duplicate-events",
+      "broker-outage",
+      "lost-reply"
+    ]
+  }
+]
