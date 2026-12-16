@@ -3,7 +3,7 @@
 **Report due: December 16, 2026, at 6:30 p.m.** Submit it on the main branch of your group's repository.
 
 - Student name: Atif Tausif
-- Group: Atif Tausif and Evan Haque
+- Group: Atif Tausif, Evan Haque, Karl Savinsiky, Yasmin Guerra Flores
 - Setup checkout: `cc6a8bb90f7eac9e4e1132bd02c19644480956ab`
 - Matrix checkout: `5284b5e41efe31357edac8eb1464870fd3e4799c`
 - Additional investigations checkout: `41afed2edc29f1abda6cc9cca39c11aa7d00328e`
